@@ -1,0 +1,194 @@
+{
+  "version": "1.0",
+  "units": "px unless specified",
+  "color": {
+    "brand": {
+      "50": "#F5F3FF",
+      "100": "#EBE7FC",
+      "200": "#D9D2F8",
+      "300": "#B8AFF0",
+      "400": "#9384E5",
+      "500": "#6552D0",
+      "600": "#5844BA",
+      "700": "#49379E",
+      "800": "#392B7C",
+      "900": "#201B36"
+    },
+    "semantic": {
+      "primary": "#6552D0",
+      "primary-hover": "#5844BA",
+      "primary-pressed": "#49379E",
+      "background": "#F8F7FC",
+      "surface": "#FFFFFF",
+      "surface-muted": "#F1EFF7",
+      "border": "#E4E0ED",
+      "input-border": "#91899F",
+      "text-primary": "#201B36",
+      "text-secondary": "#625D73",
+      "text-muted": "#716B82",
+      "success": "#166534",
+      "success-background": "#DCFCE7",
+      "error": "#B91C1C",
+      "error-background": "#FEE2E2",
+      "warning": "#92400E",
+      "warning-background": "#FEF3C7",
+      "info": "#1D4ED8",
+      "info-background": "#DBEAFE",
+      "focus": "#6552D0",
+      "focus-ring": "#9384E5"
+    }
+  },
+  "typography": {
+    "family": "Inter",
+    "weights": [
+      400,
+      500,
+      600,
+      700
+    ],
+    "scale": {
+      "display": {
+        "desktop": {
+          "size": 48,
+          "lineHeight": 56
+        },
+        "mobile": {
+          "size": 36,
+          "lineHeight": 44
+        },
+        "weight": 700
+      },
+      "h1": {
+        "desktop": {
+          "size": 32,
+          "lineHeight": 40
+        },
+        "mobile": {
+          "size": 28,
+          "lineHeight": 36
+        },
+        "weight": 700
+      },
+      "h2": {
+        "desktop": {
+          "size": 24,
+          "lineHeight": 32
+        },
+        "mobile": {
+          "size": 22,
+          "lineHeight": 30
+        },
+        "weight": 600
+      },
+      "h3": {
+        "desktop": {
+          "size": 20,
+          "lineHeight": 28
+        },
+        "mobile": {
+          "size": 18,
+          "lineHeight": 26
+        },
+        "weight": 600
+      },
+      "body": {
+        "desktop": {
+          "size": 16,
+          "lineHeight": 24
+        },
+        "mobile": {
+          "size": 16,
+          "lineHeight": 24
+        },
+        "weight": 400
+      },
+      "small": {
+        "desktop": {
+          "size": 14,
+          "lineHeight": 20
+        },
+        "mobile": {
+          "size": 14,
+          "lineHeight": 20
+        },
+        "weight": 400
+      },
+      "caption": {
+        "desktop": {
+          "size": 12,
+          "lineHeight": 16
+        },
+        "mobile": {
+          "size": 12,
+          "lineHeight": 16
+        },
+        "weight": 400
+      }
+    }
+  },
+  "spacing": {
+    "1": 4,
+    "2": 8,
+    "3": 12,
+    "4": 16,
+    "5": 20,
+    "6": 24,
+    "8": 32,
+    "10": 40,
+    "12": 48,
+    "16": 64,
+    "20": 80,
+    "24": 96
+  },
+  "radius": {
+    "xs": 4,
+    "sm": 8,
+    "control": 10,
+    "md": 12,
+    "lg": 16,
+    "xl": 24,
+    "full": 9999
+  },
+  "shadow": {
+    "sm": "0 1px 2px rgba(32,27,54,0.06)",
+    "md": "0 4px 12px rgba(32,27,54,0.08)",
+    "lg": "0 12px 32px rgba(32,27,54,0.12)"
+  },
+  "breakpoint": {
+    "sm": 640,
+    "md": 768,
+    "lg": 1024,
+    "xl": 1280,
+    "2xl": 1536
+  },
+  "layout": {
+    "minViewport": 320,
+    "sidebar": 248,
+    "header": 64,
+    "mobileNav": 64,
+    "mobileMargin": 16,
+    "tabletMargin": 24,
+    "desktopMargin": 32,
+    "containerMax": 1280,
+    "authMax": 420,
+    "dialogMax": 480,
+    "gridColumns": [
+      4,
+      8,
+      12
+    ]
+  },
+  "control": {
+    "small": 36,
+    "medium": 44,
+    "large": 52,
+    "icon": 44
+  },
+  "motionMs": {
+    "hover": 150,
+    "state": 150,
+    "menu": 180,
+    "dialog": 200,
+    "panel": 250
+  }
+}

@@ -27,7 +27,16 @@ export function listValues(value: string) {
 }
 
 export function validateProfile(values: ProfileValues, publish: boolean) {
+  values = Object.fromEntries(textFields.map(([field]) => [field, values[field].trim()])) as ProfileValues;
   const errors: string[] = [];
+  const limits: Record<Field, number> = {
+    professional_name: 120, crp: 30, slug: 80, bio: 3000, city: 120,
+    areas_of_practice: 2000, audience: 2000, service_modes: 2000,
+    whatsapp: 30, instagram_url: 2048, primary_cta_label: 80, primary_cta_url: 2048,
+  };
+  for (const [field, label] of textFields) {
+    if (Array.from(values[field]).length > limits[field]) errors.push(`${label}: limite de ${limits[field]} caracteres.`);
+  }
   if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(values.slug)) {
     errors.push("Informe um slug com letras minúsculas sem acentos e/ou números, separados por hífen, sem espaços (ex.: ana-silva).");
   }
@@ -53,6 +62,11 @@ export function validateProfile(values: ProfileValues, publish: boolean) {
     audience: listValues(values.audience),
     service_modes: listValues(values.service_modes),
   };
+  for (const items of Object.values(arrays)) {
+    if (items.length > 20 || items.some((item) => Array.from(item).length > 80)) {
+      errors.push("Listas: use no máximo 20 itens de até 80 caracteres cada.");
+    }
+  }
   if (publish) {
     const missing = [];
     if (!values.professional_name) missing.push("nome profissional");
@@ -61,6 +75,8 @@ export function validateProfile(values: ProfileValues, publish: boolean) {
     if (!values.bio) missing.push("apresentação");
     if (!arrays.service_modes.length) missing.push("pelo menos uma modalidade de atendimento");
     if (!values.whatsapp && !values.primary_cta_url) missing.push("WhatsApp ou URL do CTA principal");
+    if (values.primary_cta_url && !values.primary_cta_label) missing.push("texto do CTA principal");
+    if (values.primary_cta_label && !values.primary_cta_url && !values.whatsapp) missing.push("destino do CTA principal");
     if (missing.length) errors.push(`Para publicar, preencha: ${missing.join(", ")}.`);
   }
   return { errors, data: { ...values, ...arrays, whatsapp, is_published: publish } };

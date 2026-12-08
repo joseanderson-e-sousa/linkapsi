@@ -1,3 +1,12 @@
+import { AdminHeader } from "@/components/admin-header";
+import { Card, Alert, Badge } from "@/components/ui/feedback";
+import { publicSiteOrigin } from "@/lib/site-url";
+import { brandMetadata } from "@/lib/brand-metadata";
+export const metadata = { ...brandMetadata, title: "Minha página | Linkapsi", robots: { index: false, follow: false } };
+import { snapshotsEnabled, alphaEditorEnabled } from "@/lib/release";
+import { Editor } from './editor';
+import { editorDefaults, type EditorData } from '@/lib/domain/editor';
+import { CopyLink } from '@/components/copy-link';
 import { redirect } from "next/navigation";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
@@ -12,29 +21,53 @@ export default async function Dashboard() {
   if (error || !user) redirect("/login");
 
   const { data: profile, error: profileError } = await supabase.from("profiles")
-    .select([...textFields.map(([field]) => field), "is_published"].join(","))
-    .eq("user_id", user.id).returns<Profile[]>().maybeSingle();
+    .select([...textFields.map(([field]) => field), "id", "is_published", ...(alphaEditorEnabled() ? ['template','theme','positioning','approach','editor_revision'] : [])].join(","))
+    .eq("user_id", user.id).returns<(Profile & { id: string; template: EditorData['template']; theme: EditorData['theme']; positioning: string; approach: string; editor_revision: number })[]>().maybeSingle();
+
+  let blocks: EditorData['blocks'] = [];
+  let blocksError = false;
+  if (alphaEditorEnabled() && profile) {
+    const result = await supabase.from('links').select('id,title,description,url,icon,is_active').eq('profile_id',profile.id).order('position').order('id');
+    blocks = result.data ?? []; blocksError = Boolean(result.error);
+  }
+  const initial: EditorData = { ...editorDefaults,
+    values: Object.fromEntries(textFields.map(([field]) => { const value = profile?.[field]; return [field, Array.isArray(value) ? value.join('\n') : value ?? '']; })) as EditorData['values'],
+    ...(alphaEditorEnabled() && profile ? { template:profile.template, theme:profile.theme, positioning:profile.positioning, approach:profile.approach, blocks } : {}) };
+
+  let publishedSlug = profile?.is_published ? profile.slug : null;
+  let publicationError = false;
+  if (snapshotsEnabled()) {
+    publishedSlug = null;
+    if (profile) {
+      const { data, error } = await supabase.from("published_pages").select("slug").eq("profile_id", profile.id).maybeSingle();
+      publicationError = Boolean(error);
+      publishedSlug = data?.slug ?? null;
+      profile.is_published = Boolean(data);
+    }
+  }
 
   return (
-    <main className="min-h-dvh bg-zinc-50 px-6 py-12 text-zinc-900">
-      <div className="mx-auto grid max-w-2xl gap-6">
-        <header className="flex items-center justify-between gap-4">
-          <h1 className="text-3xl font-semibold">Linkapsi</h1>
-          <LogoutButton />
-        </header>
-        {profileError ? (
-          <p role="alert">Não foi possível carregar seu perfil. Recarregue a página para tentar novamente.</p>
+    <div className="institutional min-h-dvh">
+      <a href="#conteudo" className="skip-link">Pular para o conteúdo</a>
+      <AdminHeader><LogoutButton /></AdminHeader>
+      <main id="conteudo" className="px-4 py-8 sm:px-6 sm:py-12">
+      <div className={`mx-auto grid ${alphaEditorEnabled() ? 'max-w-7xl' : 'max-w-2xl'} gap-6`}>
+        <div><p className="mb-2 text-sm font-medium text-primary">Sua presença profissional</p><h1 className="text-lk-h1">Minha página</h1></div>
+        {profileError || publicationError || blocksError ? (
+          <Alert>Não foi possível carregar seu perfil. Recarregue a página para tentar novamente.</Alert>
         ) : (
           <>
-            <h2 className="text-2xl font-semibold">{profile ? "Editar meu Linkapsi" : "Crie seu Linkapsi"}</h2>
-            <p className="font-medium">Status: {profile?.is_published ? "Publicado" : "Rascunho"}</p>
-            {profile?.is_published && profile.slug && (
-              <Link href={`/p/${profile.slug}`} className="w-fit text-sm font-medium underline underline-offset-4">Ver meu Linkapsi</Link>
+            <h2 className="text-lk-h2">{profile ? "Editar dados profissionais" : "Seus dados profissionais"}</h2>
+            <Badge tone={profile?.is_published ? "success" : "neutral"}>Status: {profile?.is_published ? "Publicado" : "Rascunho"}</Badge>
+            {publishedSlug && (
+              <div className="flex flex-wrap items-start gap-4"><Link href={`/p/${publishedSlug}`} className="lk-link w-fit py-2 text-sm font-medium">Ver página publicada</Link><CopyLink path={`/p/${publishedSlug}`} origin={publicSiteOrigin()}/></div>
             )}
-            <ProfileForm profile={profile} />
+            <details className="rounded-lk-lg border border-border p-4"><summary className="cursor-pointer py-2 font-medium">Configurações da conta</summary><p className="my-3 break-all">{user.email}</p><Link href="/redefinir-senha" className="lk-link">Alterar senha</Link></details>
+            {alphaEditorEnabled() ? <Editor initial={initial} revision={profile?.editor_revision ?? 0} isNew={!profile}/> : <Card><ProfileForm profile={profile} publicationMode={snapshotsEnabled() ? "snapshots" : "legacy"} publicOrigin={publicSiteOrigin()} /></Card>}
           </>
         )}
       </div>
-    </main>
+      </main>
+    </div>
   );
 }

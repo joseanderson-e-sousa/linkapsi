@@ -1,5 +1,125 @@
 @import "tailwindcss";
+@import "../../docs/design/integration/tokens.css";
 
-body {
-  font-family: Arial, Helvetica, sans-serif;
+.professional-page { color:var(--page-text); background:var(--page-bg); padding:32px 20px; min-width:0; overflow-wrap:anywhere; line-height:1.65; }
+.professional-layout { max-width:960px; margin:auto; display:grid; gap:32px; }
+.professional-page h1 { font-size:clamp(28px,4vw,44px); line-height:1.15; font-weight:600; margin:16px 0 8px; }
+.professional-page h2 { font-size:24px; font-weight:600; margin-bottom:16px; }
+.professional-page h3 { font-size:16px; font-weight:600; margin-top:24px; margin-bottom:8px; }
+.professional-avatar { display:grid; place-items:center; width:112px; height:112px; border-radius:50%; background:var(--page-primary); color:var(--page-on-primary); font-size:36px; }
+.professional-eyebrow { margin-top:24px; }
+.professional-cta { display:flex; justify-content:center; align-items:center; gap:12px; min-height:48px; border-radius:var(--page-radius); padding:12px 20px; background:var(--page-primary); color:var(--page-on-primary); margin-top:24px; }
+.professional-links { display:grid; gap:12px; margin-top:24px; }
+.professional-links a { display:flex; align-items:center; gap:12px; border:1px solid currentColor; border-radius:var(--page-radius); padding:16px; min-height:48px; }
+.professional-links a span { flex:1; min-width:0; }.professional-links small { display:block; font-size:14px; }.professional-page svg { flex-shrink:0; }
+.professional-tags { display:flex; flex-wrap:wrap; gap:8px; }.professional-tags li { border:1px solid currentColor; border-radius:var(--page-radius); padding:4px 12px; }
+.professional-page a:focus-visible { outline:3px solid currentColor; outline-offset:4px; }.professional-page a:hover { text-decoration:underline; }
+.professional-minimal .professional-layout { max-width:560px; }.professional-minimal .professional-identity { text-align:center; }.professional-minimal .professional-avatar { margin:auto; }
+.professional-elegance .professional-identity { border-bottom:1px solid currentColor; padding-bottom:32px; }.professional-elegance .professional-avatar { width:160px; height:190px; border-radius:var(--page-radius); }
+.professional-essence .professional-identity { border:1px solid currentColor; border-radius:80px 24px 80px 24px; padding:32px 24px; }.professional-essence .professional-avatar { border-radius:40% 60% 35% 65%; }.professional-essence .professional-about { border-top:1px solid currentColor; padding-top:24px; }
+@media(min-width:768px) { .professional-elegance .professional-layout { grid-template-columns:minmax(0,1fr) minmax(0,1.4fr); }.professional-elegance .professional-identity { border-bottom:0; border-right:1px solid currentColor; padding-right:32px; }.professional-essence .professional-layout { grid-template-columns:minmax(0,1fr) minmax(0,1fr); }.professional-essence .professional-about { grid-column:1/-1; } }
+
+@theme {
+  /* Semantic breakpoint values match the official tokens; use one unit. */
+  --breakpoint-sm: 40rem;
+  --breakpoint-md: 48rem;
+  --breakpoint-lg: 64rem;
+  --breakpoint-xl: 80rem;
+  --breakpoint-2xl: 96rem;
+}
+@theme inline {
+  --color-brand-50: var(--lk-brand-50);
+  --color-brand-100: var(--lk-brand-100);
+  --color-brand-200: var(--lk-brand-200);
+  --color-brand-300: var(--lk-brand-300);
+  --color-brand-400: var(--lk-brand-400);
+  --color-brand-500: var(--lk-brand-500);
+  --color-brand-600: var(--lk-brand-600);
+  --color-brand-700: var(--lk-brand-700);
+  --color-brand-800: var(--lk-brand-800);
+  --color-brand-900: var(--lk-brand-900);
+  --color-primary: var(--lk-color-primary);
+  --color-primary-hover: var(--lk-color-primary-hover);
+  --color-primary-pressed: var(--lk-color-primary-pressed);
+  --color-background: var(--lk-color-background);
+  --color-surface: var(--lk-color-surface);
+  --color-surface-muted: var(--lk-color-surface-muted);
+  --color-border: var(--lk-color-border);
+  --color-input-border: var(--lk-color-input-border);
+  --color-text-primary: var(--lk-color-text-primary);
+  --color-text-secondary: var(--lk-color-text-secondary);
+  --color-text-muted: var(--lk-color-text-muted);
+  --color-success: var(--lk-color-success);
+  --color-success-background: var(--lk-color-success-background);
+  --color-error: var(--lk-color-error);
+  --color-error-background: var(--lk-color-error-background);
+  --color-warning: var(--lk-color-warning);
+  --color-warning-background: var(--lk-color-warning-background);
+  --color-info: var(--lk-color-info);
+  --color-info-background: var(--lk-color-info-background);
+  --color-focus: var(--lk-color-focus);
+  --color-focus-ring: var(--lk-color-focus-ring);
+  --radius-lk-xs: var(--lk-radius-xs);
+  --radius-lk-sm: var(--lk-radius-sm);
+  --radius-lk-control: var(--lk-radius-control);
+  --radius-lk-md: var(--lk-radius-md);
+  --radius-lk-lg: var(--lk-radius-lg);
+  --radius-lk-xl: var(--lk-radius-xl);
+  --radius-lk-full: var(--lk-radius-full);
+  --shadow-lk-sm: var(--lk-shadow-sm);
+  --shadow-lk-md: var(--lk-shadow-md);
+  --shadow-lk-lg: var(--lk-shadow-lg);
+  --text-lk-display: var(--lk-type-display-size);
+  --text-lk-display--line-height: var(--lk-type-display-line);
+  --text-lk-display--font-weight: var(--lk-type-display-weight);
+  --text-lk-h1: var(--lk-type-h1-size);
+  --text-lk-h1--line-height: var(--lk-type-h1-line);
+  --text-lk-h1--font-weight: var(--lk-type-h1-weight);
+  --text-lk-h2: var(--lk-type-h2-size);
+  --text-lk-h2--line-height: var(--lk-type-h2-line);
+  --text-lk-h2--font-weight: var(--lk-type-h2-weight);
+  --text-lk-h3: var(--lk-type-h3-size);
+  --text-lk-h3--line-height: var(--lk-type-h3-line);
+  --text-lk-h3--font-weight: var(--lk-type-h3-weight);
+  --text-lk-body: var(--lk-type-body-size);
+  --text-lk-body--line-height: var(--lk-type-body-line);
+  --text-lk-body--font-weight: var(--lk-type-body-weight);
+  --text-lk-small: var(--lk-type-small-size);
+  --text-lk-small--line-height: var(--lk-type-small-line);
+  --text-lk-small--font-weight: var(--lk-type-small-weight);
+  --text-lk-caption: var(--lk-type-caption-size);
+  --text-lk-caption--line-height: var(--lk-type-caption-line);
+  --text-lk-caption--font-weight: var(--lk-type-caption-weight);
+  --font-institutional: var(--font-inter), var(--lk-font-family);
+}
+
+/* Defaults already match the official 4px spacing and 640/768/1024/1280/1536
+   breakpoints. Keep them intact for the existing public pages. */
+@layer base {
+  body { font-family: Arial, Helvetica, sans-serif; }
+  .institutional { font-family: var(--font-inter), var(--lk-font-family); color: var(--lk-color-text-primary); background: var(--lk-color-background); }
+  .institutional :where(a, button, input, textarea, select, summary):focus-visible {
+    outline: 2px solid var(--lk-color-focus);
+    outline-offset: 4px;
+  }
+  .institutional :where(input, textarea, select):disabled { cursor: not-allowed; opacity: .6; }
+  .institutional :where(input, textarea):user-invalid { border-color: var(--lk-color-error); }
+  .institutional { overflow-wrap: break-word; }
+  .institutional svg.lucide { flex-shrink: 0; stroke-width: 1.75; }
+  @media (prefers-reduced-motion: reduce) {
+    .institutional *, .institutional *::before, .institutional *::after {
+      scroll-behavior: auto !important;
+      animation: none !important;
+      transition: none !important;
+    }
+  }
+}
+@layer components {
+  .lk-control { width: 100%; min-height: var(--lk-control-medium); border: 1px solid var(--lk-color-input-border); border-radius: var(--lk-radius-control); background: var(--lk-color-surface); padding: 10px 12px; font-size: 16px; line-height: 24px; color: var(--lk-color-text-primary); }
+  .lk-control::placeholder { color: var(--lk-color-text-muted); }
+  .lk-control[aria-invalid="true"] { border-color: var(--lk-color-error); }
+  .lk-link { color: var(--lk-color-primary); text-decoration: underline; text-underline-offset: 4px; }
+  .lk-link:hover { color: var(--lk-color-primary-hover); }
+  .skip-link { position: absolute; left: 16px; top: 8px; transform: translateY(-180%); z-index: 50; padding: 12px 16px; border-radius: 10px; background: white; color: var(--lk-color-primary); }
+  .skip-link:focus { transform: translateY(0); }
 }

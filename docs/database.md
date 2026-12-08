@@ -1,52 +1,94 @@
-# Banco do MVP
+﻿# Banco e homologação
 
-## Tabelas e relacionamentos
+## Estado e migrations
 
-- `profiles`: UUID, `user_id` obrigatório e único ligado a `auth.users`, `slug`
-  obrigatório e único; nome profissional, CRP, bio, foto, áreas, públicos,
-  modalidades, cidade, Instagram, WhatsApp e CTA. Nasce não publicado.
-  Slugs aceitam letras minúsculas sem acentos, números e hífens entre segmentos.
-  `created_at` e `updated_at` recebem `now()`; um trigger atualiza `updated_at`.
-- `links`: UUID, perfil obrigatório, título, URL, tipo, posição (padrão 0),
-  ativo (padrão true) e criação. Um perfil possui vários links.
-- `events`: UUID, perfil obrigatório, tipo de evento, link opcional e criação.
-  Tipos: `page_view`, `primary_cta_click`, `whatsapp_click`, `instagram_click`,
-  `link_click`. `link_id` referencia `links`; excluir um link preserva o evento
-  com `link_id = null`.
+A migration inicial 20260929000000_initial_schema.sql está intacta. Contém
+profiles/links/events e leitura pública de linhas publicadas. Esse modelo LEGADO
+não isola rascunho/publicação. O PO forneceu diagnóstico compatível (1 perfil, 0 links/events, RLS e unicidades confirmadas); não reaplicar a inicial. Nenhum acesso remoto foi executado pelo agente.
 
-Excluir um usuário remove seu perfil; excluir o perfil remove links e eventos.
-As chaves únicas já indexam usuário e slug. Os demais índices atendem links
-por perfil/posição, eventos por perfil/data e a foreign key de link.
+1. migrations/20261128000100_alpha_expand.sql: template, tema, paths, ícone,
+   published_pages, construtor privado de snapshot, trava dos blocos e backfill.
+   Mantém policies legadas; snapshot fica inacessível a clientes nesta fase.
+2. migrations/20261128000200_alpha_storage.sql: bucket privado, MIME/tamanho,
+   inserção/leitura pelo dono, sem sobrescrita ou remoção.
+3. pending/20261128000300_alpha_cutover.sql: reconcilia backfill, remove leitura
+   pública dos drafts, habilita snapshots/assets publicados, RPCs e reserva de
+   slugs. Incompatível com modo legacy: manter pendente até homologação. Staging depende de autorização.
 
-## Ownership e RLS
+Nenhuma foi aplicada remotamente. Só a expansão mantém a aplicação funcionando,
+mas ainda não entrega publicação independente. Não cadastrar conteúdo privado
+adicional antes do cutover.
 
-O proprietário é `profiles.user_id = auth.uid()`. Autenticados podem ler, criar,
-atualizar e excluir o próprio perfil e seus links. INSERT e UPDATE verificam
-o proprietário de destino; não é possível transferir dados para outro usuário.
+## Contratos
 
-Visitantes e autenticados podem ler perfis publicados e somente links ativos
-de perfis publicados. O proprietário também vê seu rascunho e links inativos.
-Essa leitura pública abrange todas as colunas das linhas publicadas; não
-armazene informações privadas adicionais nessas tabelas.
+profiles.user_id UNIQUE mantém uma página por conta. published_pages.profile_id
+é PK/FK, sem duplicar ownership privado. UNIQUE mantém slugs exclusivos em cada
+tabela; trigger/RPC reservam também o slug publicado enquanto outro é editado.
+ID/proprietário não podem ser transferidos. Cascade existente é preservado.
+is_published permanece por compatibilidade; deixa de ser autoridade após a troca.
 
-Eventos só podem ser consultados pelo proprietário do perfil. Não há grants
-ou policies de escrita para clientes nem leitura anônima de eventos.
-A coleta futura será por endpoint server-side, validando publicação, tipo,
-pertencimento do link ao perfil e limites de requisição. Nenhuma chave
-privilegiada deve ser enviada ao navegador.
+Snapshot v1: content com nome, CRP, bio, listas, cidade, canais, CTA e URL legada
+da foto; template/tema, photo_path/logo_path/assets e blocos ativos ordenados.
+Não contém user_id, email, flags internas ou timestamps de rascunho. Nulos
+legados são mantidos. Backfill preserva páginas incompletas já publicadas; CTA
+sem texto ganha “Entrar em contato” apenas no snapshot. Novas publicações são
+validadas, inclusive chamadas diretas à RPC. Dados legados não são truncados.
 
-## Executar a migration
+Limites: nome/cidade/título 120, CRP 30, slug/rótulo 80, bio 3000, URL 2048;
+listas até 20 itens de 80; 50 blocos; posição 0–1000. Tema: cores hexadecimais,
+sans/serif, rounded/square. SQL aceita subconjunto conservador HTTP(S) com host
+ASCII; futuras APIs normalizarão IDN para punycode e apresentarão erros da RPC.
 
-1. Crie ou selecione o projeto no painel Supabase.
-2. Abra **SQL Editor → New query** e execute uma única vez o conteúdo completo
-   de `supabase/migrations/20260929000000_initial_schema.sql`. A migration é
-   transacional e destina-se a um banco sem essas tabelas; não apaga tabelas existentes.
-3. No **Table Editor**, confirme `profiles`, `links` e `events`; na área de
-   policies, confirme RLS habilitada e as 11 policies da migration.
-4. Em **Connect**, copie Project URL e Publishable key. Copie `.env.example`
-   para `.env.local` e preencha `NEXT_PUBLIC_SUPABASE_URL` e
-   `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`. Reinicie o servidor Next.js.
+## Diagnóstico recebido e próximo gate
 
-Os clientes são criados sob demanda. A home não depende dessas variáveis.
-Autenticação e Proxy de renovação de sessão ficam para a etapa de autenticação;
-Server Components não conseguem persistir cookies renovados sozinhos.
+O diagnóstico solicitado foi entregue pelo PO no Ciclo 02. Seguir o
+[procedimento completo de staging e rollback](cycle-02.md).
+Nova coleta somente para confirmar ausência de drift antes de aplicação autorizada.
+
+## Gates de promoção — produção não autorizada
+
+- Comparar diagnóstico com a inicial. Schema/policies/grants inesperados impedem
+  aplicação sem revisão. Policies permissivas extras de Storage podem anular o
+  isolamento: não removê-las automaticamente. Confirmar backup/restauração.
+- Homologar em Supabase staging, incluindo serviços Auth/Storage reais. Aplicar
+  remotamente exige autorização explícita, inclusive para expansão.
+- Aplicar somente 001/002 após revisão. Confirmar backfill e ausência de acesso
+  de clientes a published_pages. Colisão de bucket aborta, não muda bucket existente.
+- Preparar release compatível: leitor usa snapshot após cutover, selecionado explicitamente por
+  LINKAPSI_PUBLICATION_MODE=snapshots. Modo legacy é exclusivo da fase anterior. Nunca fallback ao draft por snapshot
+  ausente. Escritor novo salva draft e chama RPC separadamente; status vem de
+  published_pages, não de is_published. Homologar antes da troca.
+- Manter leitura pública; pausar brevemente mutações e drenar instâncias antigas.
+  Revisar slugs: snapshots antigos podem conflitar com slugs editados após expansão.
+  Resolver em staging antes da troca; não apagar páginas para contornar colisões.
+- Promover 003 de pending para migrations apenas após homologação e autorização de produção. Executar troca
+  transacional, habilitar escritor e testar isolamento/publicação/despublicação.
+  Backfill é atualizado sob trava. Falha aborta tudo; manter leitor legado até corrigir.
+- Após commit, não voltar à aplicação antiga nem reabrir SELECT dos drafts.
+  Corrigir adiante ou usar release compatível anterior. Monitorar e liberar edições.
+  Não há SQL destrutivo de rollback automático.
+
+PGlite testa SQL/RLS localmente; não substitui esses gates nem o Storage real.
+
+## Sprint Alpha — extensão pendente 004
+
+`pending/20261207000400_alpha_editor.sql` depende integralmente de 001/002/003.
+Não faz parte das migrations automáticas e não foi aplicada remotamente.
+Adiciona positioning/approach (300 caracteres), description dos blocos (500),
+editor_revision e RPC save_alpha_draft. Preserva IDs, dados e snapshots anteriores.
+Salvar substitui apenas os blocos do próprio rascunho conforme edição explícita,
+na mesma transação do perfil. Revisão evita sobrescrita entre abas do editor;
+publish_alpha_page confirma a revisão sob trava antes de chamar publish_page.
+Clientes SQL diretos continuam sujeitos a RLS e validação de publicação; revisão
+é controle de concorrência do editor, não substitui autenticação/ownership.
+
+A 004 também bloqueia INSERT/UPDATE/DELETE diretos em page-assets com policies
+restritivas, e novos publish_page com photo_path/logo_path preenchidos. Não exclui
+objetos nem reescreve snapshots existentes. Mantém upload indisponível até uma
+arquitetura de atestado binário confiável ser homologada. A aplicação retorna 503
+em POST /api/assets independentemente de variável. Não habilitar uploads alterando
+apenas a UI. Referências antigas requerem avaliação, sem limpeza automática.
+
+Editor novo exige `LINKAPSI_PUBLICATION_MODE=snapshots` e
+`LINKAPSI_ALPHA_EDITOR=true`, somente após homologação da 004. Ambos continuam
+desativados por padrão. Roteiro consolidado: [alpha-release-status.md](alpha-release-status.md).

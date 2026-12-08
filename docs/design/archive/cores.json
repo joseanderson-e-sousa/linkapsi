@@ -1,0 +1,15 @@
+{
+  "primary": "#6552D0",
+  "primaryHover": "#5140B8",
+  "secondary": "#B8AFF0",
+  "text": "#201B36",
+  "background": "#F8F7FC",
+  "surface": "#FFFFFF",
+  "muted": "#625D73",
+  "border": "#D9D5E8",
+  "success": "#166534",
+  "error": "#B91C1C",
+  "warning": "#92400E",
+  "info": "#1D4ED8",
+  "focus": "#6552D0"
+}

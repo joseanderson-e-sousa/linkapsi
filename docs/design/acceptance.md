@@ -1,0 +1,11 @@
+# Critérios de aceite
+- [ ] Auditoria do repositório e identificação de componentes reutilizáveis.
+- [ ] Tokens integrados à versão instalada do Tailwind, sem duplicação de temas.
+- [ ] SVG oficial usado; assets públicos com caminhos corretos.
+- [ ] Landing fiel à composição aprovada e tokens oficiais.
+- [ ] Autenticação preserva fluxo Supabase e segurança existente; recuperação e redefinição testadas.
+- [ ] Testar 320, 375, 768, 1024 e 1440 px, sem overflow.
+- [ ] Teclado, foco, contraste, labels, estados de erro/carregamento.
+- [ ] Páginas públicas sem branding Linkapsi; personalizações isoladas.
+- [ ] Nenhum recurso Premium introduzido; layouts pendentes sinalizados.
+- [ ] Lint, typecheck, build e testes existentes executados; registrar resultados e bloqueios.

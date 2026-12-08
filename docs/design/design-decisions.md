@@ -1,0 +1,11 @@
+# Registro de decisões
+- Aprovados: estratégia Human Tech, conceito Flow, identidade roxa, manual, Design System v1.0 e landing page desktop/mobile.
+- Landing principal: references/landing-page-approved.png. A segunda prancha é complementar, não substitui a primeira.
+- Autenticação: references/authentication-reference.png entregue para revisão; não há aprovação explícita posterior registrada. Usar como referência provisória.
+- Cadastro: nome, e-mail, senha, termos; login: e-mail e senha; recuperação por e-mail. Fluxo de redefinição deve seguir autenticação existente. Não presumir que textos promocionais, senha mínima ou opção lembrar de mim da prancha sejam requisitos técnicos.
+- Pendentes de aprovação visual: seleção de template, assistente, dashboard, editor desktop/mobile, prévia, publicação, configurações e layouts finais dos três templates.
+- MVP gratuito, uma página por conta, três templates, URL pública, editor controlado, sem assinatura da plataforma.
+- O domínio exato não foi confirmado neste handoff; usar configuração existente.
+- JSON histórico em archive/cores.json contém valores de hover e borda anteriores; design-tokens.json prevalece para UI.
+- CSS de referência, organização de pastas e breakpoint de navegação são escolhas de integração, adaptáveis ao repositório.
+- Não foi realizada auditoria do repositório, teste de acessibilidade da aplicação ou pesquisa de registro de marca.

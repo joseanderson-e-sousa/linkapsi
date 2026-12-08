@@ -1,0 +1,34 @@
+import { defaultTheme, isWebUrl, type Theme, type Template, type PublishedSnapshot } from './page';
+import { validateProfile, type ProfileValues } from '../../app/dashboard/profile-data';
+
+export type EditorBlock = { id: string; title: string; description: string; url: string; icon: 'none' | 'link' | 'phone' | 'instagram'; is_active: boolean };
+export type EditorData = { values: ProfileValues; template: Template; theme: Theme; positioning: string; approach: string; blocks: EditorBlock[] };
+export const editorDefaults = { template: 'minimal' as Template, theme: defaultTheme, positioning: '', approach: '', blocks: [] as EditorBlock[] };
+
+export function validateEditor(input: unknown, publish = false): string[] {
+  if (!input || typeof input !== 'object') return ['Editor inválido.'];
+  const data = input as EditorData;
+  try {
+    const errors = validateProfile(data.values, publish).errors;
+    if (!['elegance', 'minimal', 'essence'].includes(data.template)) errors.push('Selecione um template.');
+    if (!data.theme || Object.keys(data.theme).length !== 4 || !/^#[a-f0-9]{6}$/i.test(data.theme.primary) || !/^#[a-f0-9]{6}$/i.test(data.theme.background) || !['sans', 'serif'].includes(data.theme.font) || !['rounded', 'square'].includes(data.theme.cards)) errors.push('Tema inválido.');
+    for (const value of [data.positioning, data.approach]) if (typeof value !== 'string' || Array.from(value).length > 300) errors.push('Posicionamento e abordagem: até 300 caracteres.');
+    if (!Array.isArray(data.blocks) || data.blocks.length > 50) return [...errors, 'Use até 50 blocos.'];
+    if (new Set(data.blocks.map(b => b.id)).size !== data.blocks.length) errors.push('Blocos duplicados.');
+    for (const b of data.blocks) if (!/^[0-9a-f-]{36}$/i.test(b.id) || typeof b.title !== 'string' || !b.title.trim() || Array.from(b.title).length > 120 || typeof b.description !== 'string' || Array.from(b.description).length > 500 || !isWebUrl(b.url) || !['none','link','phone','instagram'].includes(b.icon) || typeof b.is_active !== 'boolean') errors.push('Bloco inválido: confira título, descrição e URL HTTP(S).');
+    return errors;
+  } catch { return ['Dados do editor inválidos.']; }
+}
+
+export function editorSnapshot(data: EditorData): PublishedSnapshot & { positioning: string; approach: string } {
+  const { slug: _slug, is_published: _published, ...content } = validateProfile(data.values, false).data;
+  void _slug; void _published;
+  return { version: 1, content: { ...content, photo_url: null }, template: data.template, theme: data.theme, assets: [], photo_path: null, logo_path: null, positioning: data.positioning, approach: data.approach,
+    blocks: data.blocks.filter(b => b.is_active).map((b, position) => ({ ...b, type: 'card', position })) };
+}
+
+export function contrastText(hex: string) {
+  const c = /^#[a-f0-9]{6}$/i.test(hex) ? hex : '#ffffff';
+  const rgb = [1,3,5].map(i => parseInt(c.slice(i,i+2),16) / 255).map(n => n <= .04045 ? n / 12.92 : ((n + .055) / 1.055) ** 2.4);
+  return (.2126 * rgb[0] + .7152 * rgb[1] + .0722 * rgb[2]) > .179 ? '#000000' : '#ffffff';
+}

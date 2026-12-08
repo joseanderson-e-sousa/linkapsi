@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import { publicSiteOrigin, publicPagePath } from "@/lib/site-url";
 import { Avatar } from "./avatar";
+import { PublicPage } from '@/components/public-page';
 import { getPublicProfile, safeExternalUrl } from "./profile";
 
 export const dynamic = "force-dynamic";
@@ -9,9 +10,15 @@ type Props = { params: Promise<{ slug: string }> };
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const profile = await getPublicProfile((await params).slug);
   const bio = profile.bio?.replace(/\s+/g, " ").trim();
+  const title = profile.professional_name?.trim() || "Perfil profissional";
+  const description = bio ? Array.from(bio).slice(0, 160).join("") : "Informações e canais de contato do profissional.";
+  const origin = publicSiteOrigin();
+  const canonical = origin ? new URL(publicPagePath((await params).slug), origin).href : undefined;
   return {
-    title: profile.professional_name?.trim() ? `${profile.professional_name.trim()} | Linkapsi` : "Linkapsi",
-    description: bio ? Array.from(bio).slice(0, 160).join("") : null,
+    title, description,
+    alternates: canonical ? { canonical } : undefined,
+    openGraph: { title, description, type: "profile", ...(canonical ? { url: canonical } : {}) },
+    icons: { icon: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'/%3E" },
   };
 }
 
@@ -32,6 +39,7 @@ const buttonClass = "flex min-h-12 w-full items-center justify-between gap-3 rou
 
 export default async function PublicProfile({ params }: Props) {
   const profile = await getPublicProfile((await params).slug);
+  if (profile.snapshot) return <main><PublicPage snapshot={profile.snapshot}/></main>;
   const name = profile.professional_name?.trim() ?? "";
   const whatsapp = profile.whatsapp?.trim();
   const whatsappUrl = whatsapp && /^\d{10,15}$/.test(whatsapp) ? `https://wa.me/${whatsapp}` : undefined;
@@ -44,7 +52,7 @@ export default async function PublicProfile({ params }: Props) {
     <main className="min-h-dvh bg-[#FCFAF7] px-5 py-7 text-[#3E2B22] min-[375px]:px-6 sm:py-10">
       <div className="mx-auto max-w-[544px] [overflow-wrap:anywhere]">
         <header className="text-center">
-          <Avatar name={name} photoUrl={safeExternalUrl(profile.photo_url)} />
+          <Avatar name={name} photoUrl={profile.assetPhoto ?? safeExternalUrl(profile.photo_url)} />
           {name && <h1 className="mt-4 text-[1.75rem] leading-tight font-semibold tracking-tight text-balance sm:text-[2rem]">{name}</h1>}
           {profile.crp?.trim() && <p className="mt-1.5 text-xs tracking-wide text-[#6B4A35]">CRP {profile.crp.trim()}</p>}
           {profile.bio?.trim() && <p className="mt-5 whitespace-pre-line text-left text-[15px] leading-relaxed">{profile.bio.trim()}</p>}
@@ -76,10 +84,7 @@ export default async function PublicProfile({ params }: Props) {
             className={`${buttonClass} border border-[#E4D5C5] bg-white/40 text-sm text-[#6B4A35] hover:bg-[#F4EEE7]`}><span>Instagram</span><span aria-hidden="true" className="text-lg">↗</span></a>}
         </nav>}
 
-        <footer className="mt-7 border-t border-[#E4D5C5]/70 pt-5 text-center text-xs text-[#6B4A35]">
-          <p>Criado com <span className="font-semibold">PsicoMachine</span></p>
-          <Link href="/cadastro" className="mt-1 inline-flex min-h-11 items-center rounded px-2 underline decoration-[#B98A64] underline-offset-4 transition-colors hover:text-[#3E2B22] motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#6B4A35]">Crie seu Linkapsi gratuitamente</Link>
-        </footer>
+
       </div>
     </main>
   );

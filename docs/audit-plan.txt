@@ -1,0 +1,614 @@
+﻿add @isaacs/nonrecursive-glob-match 1.1.0
+add lightningcss-win32-arm64-msvc 1.32.0
+add lightningcss-linux-x64-musl 1.32.0
+add lightningcss-linux-x64-gnu 1.32.0
+add lightningcss-linux-arm64-musl 1.32.0
+add lightningcss-linux-arm64-gnu 1.32.0
+add lightningcss-linux-arm-gnueabihf 1.32.0
+add lightningcss-freebsd-x64 1.32.0
+add lightningcss-darwin-x64 1.32.0
+add lightningcss-darwin-arm64 1.32.0
+add lightningcss-android-arm64 1.32.0
+add @unrs/resolver-binding-win32-ia32-msvc 1.12.2
+add @unrs/resolver-binding-win32-arm64-msvc 1.12.2
+add @unrs/resolver-binding-wasm32-wasi 1.12.2
+add @emnapi/runtime 1.10.0
+add @unrs/resolver-binding-openharmony-arm64 1.12.2
+add @unrs/resolver-binding-linux-x64-musl 1.12.2
+add @unrs/resolver-binding-linux-x64-gnu 1.12.2
+add @unrs/resolver-binding-linux-s390x-gnu 1.12.2
+add @unrs/resolver-binding-linux-riscv64-musl 1.12.2
+add @unrs/resolver-binding-linux-riscv64-gnu 1.12.2
+add @unrs/resolver-binding-linux-ppc64-gnu 1.12.2
+add @unrs/resolver-binding-linux-loong64-musl 1.12.2
+add @unrs/resolver-binding-linux-loong64-gnu 1.12.2
+add @unrs/resolver-binding-linux-arm64-musl 1.12.2
+add @unrs/resolver-binding-linux-arm64-gnu 1.12.2
+add @unrs/resolver-binding-linux-arm-musleabihf 1.12.2
+add @unrs/resolver-binding-linux-arm-gnueabihf 1.12.2
+add @unrs/resolver-binding-freebsd-x64 1.12.2
+add @unrs/resolver-binding-darwin-x64 1.12.2
+add @unrs/resolver-binding-darwin-arm64 1.12.2
+add @unrs/resolver-binding-android-arm64 1.12.2
+add @unrs/resolver-binding-android-arm-eabi 1.12.2
+add @tailwindcss/oxide-win32-arm64-msvc 4.3.3
+add @tailwindcss/oxide-wasm32-wasi 4.3.3
+add @tailwindcss/oxide-linux-x64-musl 4.3.3
+add @tailwindcss/oxide-linux-x64-gnu 4.3.3
+add @tailwindcss/oxide-linux-arm64-musl 4.3.3
+add @tailwindcss/oxide-linux-arm64-gnu 4.3.3
+add @tailwindcss/oxide-linux-arm-gnueabihf 4.3.3
+add @tailwindcss/oxide-freebsd-x64 4.3.3
+add @tailwindcss/oxide-darwin-x64 4.3.3
+add @tailwindcss/oxide-darwin-arm64 4.3.3
+add @tailwindcss/oxide-android-arm64 4.3.3
+add @next/swc-win32-arm64-msvc 16.3.6
+add @next/swc-linux-x64-musl 16.3.6
+add @next/swc-linux-x64-gnu 16.3.6
+add @next/swc-linux-arm64-musl 16.3.6
+add @next/swc-linux-arm64-gnu 16.3.6
+add @next/swc-darwin-x64 16.3.6
+add @next/swc-darwin-arm64 16.3.6
+add @img/sharp-win32-ia32 0.35.5
+add @img/sharp-win32-arm64 0.35.5
+add @img/sharp-webcontainers-wasm32 0.35.5
+add @img/sharp-linuxmusl-x64 0.35.5
+add @img/sharp-linuxmusl-arm64 0.35.5
+add @img/sharp-linux-x64 0.35.5
+add @img/sharp-linux-s390x 0.35.5
+add @img/sharp-linux-riscv64 0.35.5
+add @img/sharp-linux-ppc64 0.35.5
+add @img/sharp-linux-arm64 0.35.5
+add @img/sharp-linux-arm 0.35.5
+add @img/sharp-libvips-linuxmusl-x64 1.3.4
+add @img/sharp-libvips-linuxmusl-arm64 1.3.4
+add @img/sharp-libvips-linux-x64 1.3.4
+add @img/sharp-libvips-linux-s390x 1.3.4
+add @img/sharp-libvips-linux-riscv64 1.3.4
+add @img/sharp-libvips-linux-ppc64 1.3.4
+add @img/sharp-libvips-linux-arm64 1.3.4
+add @img/sharp-libvips-linux-arm 1.3.4
+add @img/sharp-libvips-darwin-x64 1.3.4
+add @img/sharp-libvips-darwin-arm64 1.3.4
+add @img/sharp-freebsd-wasm32 0.35.5
+add @img/sharp-darwin-x64 0.35.5
+add @img/sharp-darwin-arm64 0.35.5
+change zod 4.6.5 => 4.6.7
+change typescript-eslint 8.70.1 => 8.74.0
+change source-map-js 1.2.1 => 1.3.0
+change cross-spawn 7.0.6 => 7.1.2
+change @typescript-eslint/visitor-keys 8.70.1 => 8.74.0
+change @typescript-eslint/utils 8.70.1 => 8.74.0
+change @typescript-eslint/typescript-estree 8.70.1 => 8.74.0
+change semver 7.8.5 => 7.8.6
+change minimatch 10.2.6 => 11.0.10
+change brace-expansion 5.0.12 => 5.1.2
+change @typescript-eslint/types 8.70.1 => 8.74.0
+change @typescript-eslint/type-utils 8.70.1 => 8.74.0
+change @typescript-eslint/tsconfig-utils 8.70.1 => 8.74.0
+change @typescript-eslint/scope-manager 8.70.1 => 8.74.0
+change @typescript-eslint/project-service 8.70.1 => 8.74.0
+change @typescript-eslint/parser 8.70.1 => 8.74.0
+change @typescript-eslint/eslint-plugin 8.70.1 => 8.74.0
+change ignore 7.0.10 => 7.0.17
+{
+  "added": 75,
+  "removed": 0,
+  "changed": 18,
+  "audited": 457,
+  "funding": 184,
+  "audit": {
+    "auditReportVersion": 2,
+    "vulnerabilities": {
+      "@typescript-eslint/eslint-plugin": {
+        "name": "@typescript-eslint/eslint-plugin",
+        "severity": "moderate",
+        "isDirect": false,
+        "via": [
+          "@typescript-eslint/type-utils",
+          "@typescript-eslint/utils"
+        ],
+        "effects": [],
+        "range": "6.16.0 - 8.72.2",
+        "nodes": [
+          ""
+        ],
+        "fixAvailable": true
+      },
+      "@typescript-eslint/parser": {
+        "name": "@typescript-eslint/parser",
+        "severity": "moderate",
+        "isDirect": false,
+        "via": [
+          "@typescript-eslint/typescript-estree"
+        ],
+        "effects": [
+          "typescript-eslint"
+        ],
+        "range": "6.16.0 - 8.72.2",
+        "nodes": [
+          ""
+        ],
+        "fixAvailable": true
+      },
+      "@typescript-eslint/type-utils": {
+        "name": "@typescript-eslint/type-utils",
+        "severity": "moderate",
+        "isDirect": false,
+        "via": [
+          "@typescript-eslint/typescript-estree",
+          "@typescript-eslint/utils"
+        ],
+        "effects": [],
+        "range": "6.16.0 - 8.72.2",
+        "nodes": [
+          ""
+        ],
+        "fixAvailable": true
+      },
+      "@typescript-eslint/typescript-estree": {
+        "name": "@typescript-eslint/typescript-estree",
+        "severity": "moderate",
+        "isDirect": false,
+        "via": [
+          "minimatch"
+        ],
+        "effects": [
+          "@typescript-eslint/parser",
+          "@typescript-eslint/type-utils",
+          "@typescript-eslint/utils",
+          "typescript-eslint"
+        ],
+        "range": "6.16.0 - 8.72.2",
+        "nodes": [
+          ""
+        ],
+        "fixAvailable": true
+      },
+      "@typescript-eslint/utils": {
+        "name": "@typescript-eslint/utils",
+        "severity": "moderate",
+        "isDirect": false,
+        "via": [
+          "@typescript-eslint/typescript-estree"
+        ],
+        "effects": [
+          "@typescript-eslint/eslint-plugin",
+          "typescript-eslint"
+        ],
+        "range": "6.16.0 - 8.72.2",
+        "nodes": [
+          ""
+        ],
+        "fixAvailable": true
+      },
+      "cross-spawn": {
+        "name": "cross-spawn",
+        "severity": "critical",
+        "isDirect": false,
+        "via": [
+          {
+            "source": 1250823,
+            "name": "cross-spawn",
+            "dependency": "cross-spawn",
+            "title": "cross-spawn: Command injection on Windows when spawning batch files",
+            "url": "https://github.com/advisories/GHSA-ghv9-86vm-4v8m",
+            "severity": "critical",
+            "cwe": [
+              "CWE-78"
+            ],
+            "cvss": {
+              "score": 0,
+              "vectorString": null
+            },
+            "range": ">=7.0.0 <7.1.0"
+          }
+        ],
+        "effects": [],
+        "range": "7.0.0 - 7.0.6",
+        "nodes": [
+          ""
+        ],
+        "fixAvailable": true
+      },
+      "minimatch": {
+        "name": "minimatch",
+        "severity": "moderate",
+        "isDirect": false,
+        "via": [
+          {
+            "source": 1244623,
+            "name": "minimatch",
+            "dependency": "minimatch",
+            "title": "minimatch has potential denial of service via globparts amplification",
+            "url": "https://github.com/advisories/GHSA-g3hv-75wg-m249",
+            "severity": "moderate",
+            "cwe": [
+              "CWE-405"
+            ],
+            "cvss": {
+              "score": 0,
+              "vectorString": null
+            },
+            "range": ">=7.0.0 <11.0.1"
+          }
+        ],
+        "effects": [
+          "@typescript-eslint/typescript-estree"
+        ],
+        "range": "7.0.0 - 11.0.0",
+        "nodes": [
+          ""
+        ],
+        "fixAvailable": true
+      },
+      "next": {
+        "name": "next",
+        "severity": "critical",
+        "isDirect": true,
+        "via": [
+          {
+            "source": 1241489,
+            "name": "next",
+            "dependency": "next",
+            "title": "Next.js: Pending `use cache` fill can leak Draft Mode content into regular responses and persisted pages",
+            "url": "https://github.com/advisories/GHSA-3w37-wq28-93x7",
+            "severity": "moderate",
+            "cwe": [
+              "CWE-524"
+            ],
+            "cvss": {
+              "score": 4.2,
+              "vectorString": "CVSS:3.1/AV:N/AC:H/PR:N/UI:R/S:U/C:L/I:L/A:N"
+            },
+            "range": ">=16.3.0 <16.3.8"
+          },
+          {
+            "source": 1241490,
+            "name": "next",
+            "dependency": "next",
+            "title": "Next.js has cache poisoning of SSG and ISR pages in self-hosted applications",
+            "url": "https://github.com/advisories/GHSA-4jqv-mc3x-m676",
+            "severity": "moderate",
+            "cwe": [
+              "CWE-524"
+            ],
+            "cvss": {
+              "score": 5.3,
+              "vectorString": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:L"
+            },
+            "range": ">=16.0.0 <16.3.8"
+          },
+          {
+            "source": 1241492,
+            "name": "next",
+            "dependency": "next",
+            "title": "Next.js has information disclosure in development server's Model Context Protocol endpoint",
+            "url": "https://github.com/advisories/GHSA-39w2-rjm5-chcv",
+            "severity": "low",
+            "cwe": [
+              "CWE-346"
+            ],
+            "cvss": {
+              "score": 5.4,
+              "vectorString": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:U/C:L/I:L/A:N"
+            },
+            "range": ">=16.0.0 <16.3.8"
+          },
+          {
+            "source": 1241493,
+            "name": "next",
+            "dependency": "next",
+            "title": "Next.js has information disclosure in App Router metadata image routes via dynamicParams bypass",
+            "url": "https://github.com/advisories/GHSA-f87g-xv8r-7p7x",
+            "severity": "moderate",
+            "cwe": [
+              "CWE-346"
+            ],
+            "cvss": {
+              "score": 5.3,
+              "vectorString": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:L/I:N/A:N"
+            },
+            "range": ">=16.0.0 <16.3.8"
+          },
+          {
+            "source": 1241495,
+            "name": "next",
+            "dependency": "next",
+            "title": "Next.js has cache poisoning in SSG/ISR rendering that leads to cross-user content substitution and persistent denial of service",
+            "url": "https://github.com/advisories/GHSA-mcj8-r9mp-w47p",
+            "severity": "moderate",
+            "cwe": [
+              "CWE-524"
+            ],
+            "cvss": {
+              "score": 4.8,
+              "vectorString": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:N/I:L/A:L"
+            },
+            "range": ">=16.0.0 <16.3.8"
+          },
+          {
+            "source": 1241496,
+            "name": "next",
+            "dependency": "next",
+            "title": "Next.js has Server-Side Request Forgery in Image Optimization",
+            "url": "https://github.com/advisories/GHSA-cjq9-62q9-8jv4",
+            "severity": "high",
+            "cwe": [
+              "CWE-918"
+            ],
+            "cvss": {
+              "score": 6.5,
+              "vectorString": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:H/I:L/A:N"
+            },
+            "range": ">=16.0.0 <16.3.8"
+          },
+          {
+            "source": 1242816,
+            "name": "next",
+            "dependency": "next",
+            "title": "Next.js: Unauthenticated Remote Code Execution in Image Optimization API when SVG files are used",
+            "url": "https://github.com/advisories/GHSA-2464-fhr4-w9xw",
+            "severity": "critical",
+            "cwe": [
+              "CWE-1395"
+            ],
+            "cvss": {
+              "score": 0,
+              "vectorString": null
+            },
+            "range": ">=16.0.0 <=16.4.0"
+          },
+          {
+            "source": 1242818,
+            "name": "next",
+            "dependency": "next",
+            "title": "Next.js: Denial of Service in App Router using Server Actions",
+            "url": "https://github.com/advisories/GHSA-p3m5-59mp-jv5r",
+            "severity": "high",
+            "cwe": [
+              "CWE-770"
+            ],
+            "cvss": {
+              "score": 0,
+              "vectorString": null
+            },
+            "range": ">=16.0.0 <=16.4.0"
+          },
+          {
+            "source": 1242825,
+            "name": "next",
+            "dependency": "next",
+            "title": "next.js cache leak across root param values in nested 'use cache' functions",
+            "url": "https://github.com/advisories/GHSA-h694-7cp9-m8p3",
+            "severity": "moderate",
+            "cwe": [
+              "CWE-524"
+            ],
+            "cvss": {
+              "score": 0,
+              "vectorString": null
+            },
+            "range": ">=16.3.0 <16.3.8"
+          },
+          {
+            "source": 1242859,
+            "name": "next",
+            "dependency": "next",
+            "title": "Next.js: Unauthenticated Remote Code Execution in `use cache` functions returning typed arrays",
+            "url": "https://github.com/advisories/GHSA-673q-mjm6-r5xr",
+            "severity": "critical",
+            "cwe": [
+              "CWE-502"
+            ],
+            "cvss": {
+              "score": 0,
+              "vectorString": null
+            },
+            "range": ">=16.0.0 <=16.4.0"
+          },
+          {
+            "source": 1247486,
+            "name": "next",
+            "dependency": "next",
+            "title": "Next.js: Information disclosure across root params when a 'use cache' function is called through unstable_cache()",
+            "url": "https://github.com/advisories/GHSA-mfr8-8qww-v76h",
+            "severity": "moderate",
+            "cwe": [
+              "CWE-362"
+            ],
+            "cvss": {
+              "score": 0,
+              "vectorString": null
+            },
+            "range": ">=16.3.0 <=16.4.4"
+          },
+          {
+            "source": 1247712,
+            "name": "next",
+            "dependency": "next",
+            "title": "Next.js: Cache leak across root param values in nested 'use cache' functions via delayed inner stream metadata",
+            "url": "https://github.com/advisories/GHSA-vc7v-qv4w-wrv8",
+            "severity": "moderate",
+            "cwe": [
+              "CWE-362"
+            ],
+            "cvss": {
+              "score": 0,
+              "vectorString": null
+            },
+            "range": ">=16.2.0 <=16.4.4"
+          },
+          {
+            "source": 1248078,
+            "name": "next",
+            "dependency": "next",
+            "title": "Next.js: SVG rejection bypass in the image optimization",
+            "url": "https://github.com/advisories/GHSA-7qx7-33qx-rqx2",
+            "severity": "moderate",
+            "cwe": [
+              "CWE-1287"
+            ],
+            "cvss": {
+              "score": 0,
+              "vectorString": null
+            },
+            "range": ">=16.0.0 <=16.4.4"
+          },
+          {
+            "source": 1248080,
+            "name": "next",
+            "dependency": "next",
+            "title": "Next.js: HttpOnly cookie exposure through internal response header on Next.js Edge runtime routes",
+            "url": "https://github.com/advisories/GHSA-f3mh-rxg3-f5g2",
+            "severity": "moderate",
+            "cwe": [
+              "CWE-200",
+              "CWE-201"
+            ],
+            "cvss": {
+              "score": 0,
+              "vectorString": null
+            },
+            "range": ">=16.0.0 <=16.4.4"
+          },
+          {
+            "source": 1248083,
+            "name": "next",
+            "dependency": "next",
+            "title": "Next.js: Cross-client response injection and disclosure in self-hosted Next.js applications forwarding fetched responses",
+            "url": "https://github.com/advisories/GHSA-pc58-hwjq-p385",
+            "severity": "moderate",
+            "cwe": [
+              "CWE-444"
+            ],
+            "cvss": {
+              "score": 0,
+              "vectorString": null
+            },
+            "range": ">=16.0.0 <=16.4.4"
+          },
+          {
+            "source": 1248084,
+            "name": "next",
+            "dependency": "next",
+            "title": "Next.js: Cross-user cache disclosure and poisoning in Next.js use cache with binary arguments",
+            "url": "https://github.com/advisories/GHSA-rhh4-g77r-r9qj",
+            "severity": "moderate",
+            "cwe": [
+              "CWE-694"
+            ],
+            "cvss": {
+              "score": 0,
+              "vectorString": null
+            },
+            "range": ">=16.0.0 <=16.4.4"
+          }
+        ],
+        "effects": [],
+        "range": "16.0.0 - 16.4.4",
+        "nodes": [
+          "node_modules/next"
+        ],
+        "fixAvailable": {
+          "name": "next",
+          "version": "16.4.6",
+          "isSemVerMajor": false
+        }
+      },
+      "source-map-js": {
+        "name": "source-map-js",
+        "severity": "high",
+        "isDirect": false,
+        "via": [
+          {
+            "source": 1241209,
+            "name": "source-map-js",
+            "dependency": "source-map-js",
+            "title": "source-map-js allows event-loop denial of service through indexed source-map section offsets",
+            "url": "https://github.com/advisories/GHSA-68fv-2mgg-jv7q",
+            "severity": "high",
+            "cwe": [
+              "CWE-1284"
+            ],
+            "cvss": {
+              "score": 7.5,
+              "vectorString": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H"
+            },
+            "range": ">=1.0.0 <1.2.2"
+          }
+        ],
+        "effects": [],
+        "range": "1.0.0 - 1.2.1",
+        "nodes": [
+          ""
+        ],
+        "fixAvailable": true
+      },
+      "typescript-eslint": {
+        "name": "typescript-eslint",
+        "severity": "moderate",
+        "isDirect": false,
+        "via": [
+          "@typescript-eslint/eslint-plugin",
+          "@typescript-eslint/parser",
+          "@typescript-eslint/typescript-estree",
+          "@typescript-eslint/utils"
+        ],
+        "effects": [],
+        "range": "<=8.72.2",
+        "nodes": [
+          ""
+        ],
+        "fixAvailable": true
+      },
+      "zod": {
+        "name": "zod",
+        "severity": "high",
+        "isDirect": false,
+        "via": [
+          {
+            "source": 1243066,
+            "name": "zod",
+            "dependency": "zod",
+            "title": "Zod can exhaust memory while validating oversized constrained collections",
+            "url": "https://github.com/advisories/GHSA-mrhx-c7xc-m3w5",
+            "severity": "high",
+            "cwe": [
+              "CWE-770"
+            ],
+            "cvss": {
+              "score": 7.5,
+              "vectorString": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H"
+            },
+            "range": "<4.6.6"
+          }
+        ],
+        "effects": [],
+        "range": "<4.6.6",
+        "nodes": [
+          ""
+        ],
+        "fixAvailable": true
+      }
+    },
+    "metadata": {
+      "vulnerabilities": {
+        "info": 0,
+        "low": 0,
+        "moderate": 7,
+        "high": 2,
+        "critical": 2,
+        "total": 11
+      },
+      "dependencies": {
+        "prod": 30,
+        "dev": 392,
+        "optional": 91,
+        "peer": 0,
+        "peerOptional": 0,
+        "total": 456
+      }
+    }
+  }
+}

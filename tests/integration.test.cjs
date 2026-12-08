@@ -1,0 +1,204 @@
+/* eslint-disable @typescript-eslint/no-require-imports */
+const { test } = require("node:test");
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const ts = require("typescript");
+function load(file, mocks) {
+  const code = ts.transpileModule(fs.readFileSync(file, "utf8"), {
+    compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020, esModuleInterop: true },
+  }).outputText;
+  const loaded = { exports: {} };
+  new Function("require", "module", "exports", code)((id) => {
+    if (id in mocks) return mocks[id];
+    throw new Error("Unexpected dependency: " + id);
+  }, loaded, loaded.exports);
+  return loaded.exports;
+}
+const profileData = load("src/app/dashboard/profile-data.ts", {});
+const form = (intent) => {
+  const f = new FormData();
+  for (const [key] of profileData.textFields) f.set(key, "");
+  Object.entries({ intent, slug: "ana", professional_name: "Ana", crp: "00/123", bio: "Bio", service_modes: "Online", whatsapp: "11999999999" }).forEach(([k,v]) => f.set(k,v));
+  f.set("user_id", "attacker"); f.set("is_published", "true");
+  return f;
+};
+function setup({ user = { id: "owner" }, paused = false, rpcError = null } = {}) {
+  const writes = [], calls = [];
+  const client = {
+    auth: { getUser: async () => ({ data: { user }, error: null }) },
+    from: (table) => {
+      calls.push(table);
+      const q = {
+        upsert: async (data) => { writes.push(data); return { error: null }; },
+        select: () => q, eq: () => q,
+        single: async () => ({ data: { id: "profile", photo_path: null, logo_path: null }, error: null }),
+        maybeSingle: async () => ({ data: { id: 'profile' }, error: null }),
+      };
+      return q;
+    },
+    rpc: async (name, args) => { calls.push([name,args]); return { error: rpcError }; },
+  };
+  const actions = load("src/app/dashboard/actions.ts", {
+    "next/cache": { revalidatePath: () => {} },
+    "@/lib/release": { snapshotsEnabled: () => true, mutationsPaused: () => paused },
+    "@/lib/server/page-assets": { normalizeDraftAssets: async () => calls.push("normalize") },
+    "@/lib/supabase/server": { createClient: async () => client },
+    "./profile-data": profileData,
+  });
+  return { ...actions, writes, calls };
+}
+test("snapshot action saves only owner draft, without changing publication", async () => {
+  const x = setup(); const result = await x.saveProfile({},form("draft"));
+  assert.ok(result.success); assert.equal(x.writes[0].user_id,"owner");
+  assert.equal("is_published" in x.writes[0],false);
+  assert.equal(x.writes[0].id,'profile');
+  assert.deepEqual(x.calls,["profiles","profiles"]);
+});
+test("publish normalizes then calls owner RPC; failed RPC reports saved draft", async () => {
+  const x = setup({ rpcError: { code: "22023" } });
+  const result = await x.saveProfile({},form("publish"));
+  assert.match(result.errors[0],/Rascunho salvo/);
+  assert.deepEqual(x.calls.slice(-2),["normalize",["publish_page",{ target:"profile" }]]);
+});
+test("unpublish ignores edits and never saves form data", async () => {
+  const x = setup(); assert.ok((await x.saveProfile({},form("unpublish"))).success);
+  assert.equal(x.writes.length,0);
+  assert.deepEqual(x.calls.at(-1),["unpublish_page",{target:"profile"}]);
+});
+test("unauthenticated and paused actions never access database", async () => {
+  for (const options of [{user:null},{paused:true}]) {
+    const x = setup(options); assert.ok((await x.saveProfile({},form("publish"))).errors);
+    assert.deepEqual(x.calls,[]);
+  }
+});
+test("password update rejects invalid session", async () => {
+  let updated = false;
+  const actions = load("src/app/auth/actions.ts", {
+    "next/headers": { headers: async () => new Headers() },
+    "next/navigation": { redirect: () => { throw new Error("redirect"); } },
+    "next/cache": { revalidatePath: () => {} },
+    "@/lib/supabase/server": { createClient: async () => ({ auth: {
+      getUser: async () => ({ data: { user: null } }),
+      updateUser: async () => { updated = true; return {}; },
+    } }) },
+  });
+  const f = new FormData(); f.set("password","long-password"); f.set("confirmPassword","long-password");
+  assert.match((await actions.updatePassword({},f)).error,/sessão inválida/);
+  assert.equal(updated,false);
+});
+
+test("callback exchanges code and only allows fixed internal destinations", async () => {
+  for (const [next, destination] of [["/redefinir-senha","/redefinir-senha"],["https://evil.test","/dashboard"],["//evil.test","/dashboard"]]) {
+    let received;
+    const route = load("src/app/auth/callback/route.ts", {
+      "next/server": { NextResponse: { redirect: url => new Response(null,{status:307,headers:{location:String(url)}}) } },
+      "@/lib/supabase/server": { createClient: async () => ({ auth: {
+        exchangeCodeForSession: async code => { received = code; return { error: null }; },
+      } }) },
+    });
+    const url = new URL("https://app.test/auth/callback"); url.searchParams.set("code","test-code"); url.searchParams.set("next",next);
+    const response = await route.GET({ url: url.href, nextUrl: url });
+    assert.equal(received,"test-code");
+    assert.equal(response.headers.get("location"),"https://app.test"+destination);
+    assert.equal(response.headers.get("cache-control"),"private, no-store");
+  }
+});
+test("password recovery sends canonical PKCE redirect and neutral account response", async () => {
+  const previous = process.env.LINKAPSI_SITE_URL;
+  process.env.LINKAPSI_SITE_URL = "https://app.test";
+  try {
+    let received;
+    const actions = load("src/app/auth/actions.ts", {
+      "next/headers": {}, "next/navigation": {}, "next/cache": {},
+      "@/lib/supabase/server": { createClient: async () => ({ auth: {
+        resetPasswordForEmail: async (...args) => { received = args; return { error: { code:"user_not_found" } }; },
+      } }) },
+    });
+    const f = new FormData(); f.set("email","synthetic@example.test");
+    assert.ok((await actions.requestPasswordReset({},f)).success);
+    assert.deepEqual(received,["synthetic@example.test",{redirectTo:"https://app.test/auth/callback?next=/redefinir-senha"}]);
+  } finally {
+    if (previous === undefined) delete process.env.LINKAPSI_SITE_URL;
+    else process.env.LINKAPSI_SITE_URL = previous;
+  }
+});
+test("image delivery decodes bytes and refuses corrupt published objects", async () => {
+  const assets = load("src/lib/domain/assets.ts", {});
+  const image = load("src/lib/domain/prepare-image.ts", { sharp: require("sharp"), "./assets": assets });
+  const owner = "11111111-1111-4111-8111-111111111111";
+  const path = owner+"/photo/"+owner+".png";
+  let blob = new Blob(["corrupt"],{type:"image/png"});
+  const route = load("src/app/api/assets/route.ts", {
+    "@/lib/supabase/public": { createPublicClient: () => ({storage:{from:() => ({download:async () => ({data:blob,error:null})})}}) },
+    "@/lib/supabase/server": {},
+    "@/lib/release": { snapshotsEnabled:() => true, mutationsPaused:() => false },
+    "@/lib/domain/assets": assets, "@/lib/domain/prepare-image": image,
+    "@/lib/server/page-assets": {},
+  });
+  const req = new Request("https://app.test/api/assets?path="+encodeURIComponent(path));
+  assert.equal((await route.GET(req)).status,404);
+  blob = new Blob([await require("sharp")({create:{width:2,height:2,channels:3,background:"red"}}).png().toBuffer()],{type:"image/png"});
+  const response = await route.GET(req);
+  assert.equal(response.status,200); assert.equal(response.headers.get("content-type"),"image/webp");
+  assert.equal(response.headers.get("x-content-type-options"),"nosniff");
+  assert.equal(response.headers.get("cache-control"),"private, no-store");
+  assert.equal((await require("sharp")(Buffer.from(await response.arrayBuffer())).metadata()).format,"webp");
+});
+
+
+test("public URL configuration uses only a safe origin and never invents a domain", () => {
+  const { publicSiteOrigin, publicPagePath } = load("src/lib/site-url.ts", {});
+  assert.equal(publicSiteOrigin(""), null);
+  assert.equal(publicSiteOrigin("javascript:alert(1)"), null);
+  assert.equal(publicSiteOrigin("https://user:secret@example.com"), null);
+  assert.equal(publicSiteOrigin("https://example.com/base?query=1"), "https://example.com");
+  assert.equal(publicSiteOrigin("http://localhost:3100"), "http://localhost:3100");
+  assert.equal(publicPagePath("ana"), "/p/ana");
+  assert.equal(publicPagePath("<script>"), "/p/%3Cscript%3E");
+});
+
+const domainAssets = load('src/lib/domain/assets.ts', {});
+const pageDomain = load('src/lib/domain/page.ts', { '../../app/dashboard/profile-data': profileData, './assets': domainAssets });
+const editorDomain = load('src/lib/domain/editor.ts', { './page': pageDomain, '../../app/dashboard/profile-data': profileData });
+function editorSetup({ enabled=true, user={id:'owner'}, saveError=null, publishError=null } = {}) {
+  const calls=[];
+  const client={auth:{getUser:async()=>({data:{user}})},from:()=>({select:()=>({eq:()=>({single:async()=>({data:{id:'profile'}})})})}),
+    rpc:async(name,args)=>{calls.push([name,args]); return name==='save_alpha_draft' ? {data:3,error:saveError} : {error:publishError};}};
+  const actions=load('src/app/dashboard/editor-actions.ts',{
+    'next/cache':{revalidatePath:()=>{}},'@/lib/supabase/server':{createClient:async()=>client},
+    '@/lib/release':{alphaEditorEnabled:()=>enabled,mutationsPaused:()=>false},
+    '@/lib/domain/editor':editorDomain,'./profile-data':profileData,
+  });
+  const f=new FormData();
+  const values=Object.fromEntries(profileData.textFields.map(([key])=>[key,form('draft').get(key)]));
+  f.set('editor',JSON.stringify({...editorDomain.editorDefaults,values}));f.set('revision','2');f.set('intent','publish');
+  return {...actions,calls,f};
+}
+test('alpha editor saves validated draft then publishes the exact revision',async()=>{
+  const x=editorSetup(); const result=await x.saveEditor({},x.f);
+  assert.ok(result.success);assert.equal(result.revision,3);assert.equal(result.saved,x.f.get('editor'));
+  assert.equal(x.calls[0][0],'save_alpha_draft');assert.equal('is_published' in x.calls[0][1].payload.values,false);
+  assert.equal(x.calls[0][1].payload.values.whatsapp,'5511999999999');
+  assert.deepEqual(x.calls[1],['publish_alpha_page',{target:'profile',expected_revision:3}]);
+});
+test('alpha editor preserves saved state when publish fails or unpublish ignores unsaved edits',async()=>{
+  const x=editorSetup({publishError:{code:'22023'}});const failed=await x.saveEditor({},x.f);
+  assert.match(failed.errors[0],/Rascunho salvo/);assert.equal(failed.revision,3);
+  const y=editorSetup();y.f.set('intent','unpublish');y.f.set('editor','invalid unsaved content');
+  const result=await y.saveEditor({revision:3,saved:'previous'},y.f);
+  assert.equal(result.saved,'previous');assert.equal(result.revision,3);
+  assert.deepEqual(y.calls,[['unpublish_page',{target:'profile'}]]);
+});
+test('alpha editor rejects disabled, unauthenticated, malformed and conflicting writes',async()=>{
+  for(const options of [{enabled:false},{user:null}]) {const x=editorSetup(options);assert.ok((await x.saveEditor({},x.f)).errors);assert.equal(x.calls.length,0);}
+  const x=editorSetup();x.f.set('editor','{}');assert.ok((await x.saveEditor({revision:2,saved:'old'},x.f)).errors);assert.equal(x.calls.length,0);
+  const y=editorSetup({saveError:{code:'40001'}});const result=await y.saveEditor({revision:2,saved:'old'},y.f);
+  assert.match(result.errors[0],/outra aba/);assert.equal(result.saved,'old');assert.equal(result.revision,2);assert.equal(y.calls.length,1);
+});
+test('upload stays disabled even for direct same-origin requests',async()=>{
+  const route=load('src/app/api/assets/route.ts',{
+    '@/lib/supabase/public':{},'@/lib/supabase/server':{},'@/lib/release':{uploadsEnabled:()=>false},
+    '@/lib/domain/assets':{},'@/lib/domain/prepare-image':{},'@/lib/server/page-assets':{},
+  });
+  assert.equal((await route.POST(new Request('https://app.test/api/assets',{method:'POST',headers:{Origin:'https://app.test'},body:'bad'}))).status,503);
+});

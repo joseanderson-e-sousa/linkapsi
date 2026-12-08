@@ -8,7 +8,7 @@ export async function GET(request: NextRequest) {
     try {
       const supabase = await createClient();
       const { error } = await supabase.auth.exchangeCodeForSession(code);
-      if (!error) destination = "/dashboard";
+      if (!error) destination = request.nextUrl.searchParams.get("next") === "/redefinir-senha" ? "/redefinir-senha" : "/dashboard";
     } catch {
       // Do not expose provider errors or confirmation codes in the UI/logs.
     }

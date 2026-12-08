@@ -1,0 +1,272 @@
+[
+  {
+    "path": "LEIA-ME-LINKAPSI.md",
+    "bytes": 1810,
+    "sha256": "d1f93f27f25284e080600e74bfeb87df9618cee553edb6560acef7a3218228e1"
+  },
+  {
+    "path": "docs/design/AGENTS.design.md",
+    "bytes": 1129,
+    "sha256": "5ed79292f35b22ed5c05f66b2239428f836307d83e2fca25fef05d30ded1ea0e"
+  },
+  {
+    "path": "docs/design/acceptance.md",
+    "bytes": 798,
+    "sha256": "620bc592b6d363f7313c794c27b7d770b141ba484208d6a7370399fb9fde318a"
+  },
+  {
+    "path": "docs/design/archive/Manual_da_Marca.pdf",
+    "bytes": 557051,
+    "sha256": "531edbb4fde5b39229339b2b0869a27e0df063d629bcbfc0548f73c80604f496"
+  },
+  {
+    "path": "docs/design/archive/cores.json",
+    "bytes": 311,
+    "sha256": "f60052a0a9afce13f62730081de7316915a8e6a0c325837597b9e7ae8fd96b29"
+  },
+  {
+    "path": "docs/design/brand-guidelines.pdf",
+    "bytes": 582010,
+    "sha256": "7be26b2af0d75ae9131d598176cf6d2c89f58307b32d340e5c0896b9bf3b1016"
+  },
+  {
+    "path": "docs/design/design-decisions.md",
+    "bytes": 1475,
+    "sha256": "11220d661a7e63b00b4ff69da00a28cc1f848fcb32e84c6b268bd0392f6cd20e"
+  },
+  {
+    "path": "docs/design/design-system.md",
+    "bytes": 2671,
+    "sha256": "d7ddca6fda61cf7984890edb21ca0cac32fd5ef4b98d6408e1274df306a5d7e4"
+  },
+  {
+    "path": "docs/design/design-tokens.json",
+    "bytes": 3659,
+    "sha256": "2ce5c250f41bb786ddac02e300c5a4514e1ecfdf8ec2c9d0a5b4fc33e555c127"
+  },
+  {
+    "path": "docs/design/integration/tokens.css",
+    "bytes": 3559,
+    "sha256": "7512d39d0d100a2a43c3530360e8519f811209c102fade138347b2f5e5f4da43"
+  },
+  {
+    "path": "docs/design/references/authentication-reference.png",
+    "bytes": 1758648,
+    "sha256": "a9c4acd239b996db028d2549c380890164d470695b3ac7202acc3af2c854d9bf"
+  },
+  {
+    "path": "docs/design/references/landing-page-approved.png",
+    "bytes": 1838444,
+    "sha256": "1a1ff8571d79220902099afe0d798d56e7e0ba806e13ba709d1c1bd53289c28f"
+  },
+  {
+    "path": "docs/design/references/landing-page-complementary.png",
+    "bytes": 1862643,
+    "sha256": "108c127fac3d3a8d2e7d222677592ff5a39b7ff5775c751ec7616febf607f3e9"
+  },
+  {
+    "path": "docs/design/templates.md",
+    "bytes": 967,
+    "sha256": "da009738024eb1ae61442983553450233192dd180ac62e22c31a10351bc33e16"
+  },
+  {
+    "path": "public/brand/graphics/grafismo-fita.png",
+    "bytes": 86541,
+    "sha256": "46427d82c0835764116aa96f498c5d59e4a78c009467cee0e8380bd62cc747de"
+  },
+  {
+    "path": "public/brand/graphics/grafismo-fita.svg",
+    "bytes": 340,
+    "sha256": "2b53ebed0effa8fdc9dc8ae26e2a91ceedaac17ee689cf549586054ffa5b84cc"
+  },
+  {
+    "path": "public/brand/graphics/grafismo-moldura.png",
+    "bytes": 35956,
+    "sha256": "154a2338d20ce5fb758f510f41885ac07b34d4c06cff6a33e03c7a720b679207"
+  },
+  {
+    "path": "public/brand/graphics/grafismo-moldura.svg",
+    "bytes": 299,
+    "sha256": "471c079ca05758eb8071d5f09a4ccf10fe6ae34232b9dda8949ce82af0e07c92"
+  },
+  {
+    "path": "public/brand/graphics/grafismo-padrao.png",
+    "bytes": 85684,
+    "sha256": "8073b411f1afc4f86c0b95082a815e26d5c5a8aafb39dce42af7db434739e3bd"
+  },
+  {
+    "path": "public/brand/graphics/grafismo-padrao.svg",
+    "bytes": 6495,
+    "sha256": "f99f47a69f58e04c1bf7172c93aedddc235a2871da0e424e95ae9ec0db001aff"
+  },
+  {
+    "path": "public/brand/icons/avatar-social.png",
+    "bytes": 30116,
+    "sha256": "9ddf3b21f9740e47e4fd3883ef41b2b79b36a951f66ad2b70ff677fa4e3fa90a"
+  },
+  {
+    "path": "public/brand/icons/avatar-social.svg",
+    "bytes": 380,
+    "sha256": "5f5ee40c5dfbe5a71e96975c3218eb47a17b2450de571c4423249d6c6a8f6b11"
+  },
+  {
+    "path": "public/brand/icons/favicon-16.png",
+    "bytes": 492,
+    "sha256": "ab788b6c563dd5834e31898c809ef8846c72cd141fc0451c9c2ca7935299f415"
+  },
+  {
+    "path": "public/brand/icons/favicon-192.png",
+    "bytes": 6202,
+    "sha256": "80ae4257f93362cb11a03346b7bec42cc15b0d7cb9ca9868731f32cbc788deaf"
+  },
+  {
+    "path": "public/brand/icons/favicon-32.png",
+    "bytes": 1026,
+    "sha256": "c1d43a0376300cc5fbe753713b2bf2f128464ae0ff8c45986f487a4c65ba8bd9"
+  },
+  {
+    "path": "public/brand/icons/favicon-48.png",
+    "bytes": 1546,
+    "sha256": "14ebd91a7483cdca1ddf7f498f50fcd0f4b0273d5dc60780bbed57a24bce3b80"
+  },
+  {
+    "path": "public/brand/icons/favicon-512.png",
+    "bytes": 18387,
+    "sha256": "a459b2f706473a30a07d50857c0e86ba0b147b9990eff054e6afcfa66af9672e"
+  },
+  {
+    "path": "public/brand/icons/favicon.ico",
+    "bytes": 4620,
+    "sha256": "bb3e89f114dbd0e1e28302634db7bec2d2483b2558460c9cd7fffadd7a5f9767"
+  },
+  {
+    "path": "public/brand/icons/icone-app.png",
+    "bytes": 39648,
+    "sha256": "3035c0db15b85fd0083287efc6ed9ea9d6a480d5f1c60c27b988e2725f76f357"
+  },
+  {
+    "path": "public/brand/icons/icone-app.svg",
+    "bytes": 389,
+    "sha256": "137040e5cb8367840acc39c7b3ee99ef07c1098a6416e4ce4a48d0c4db0b6d05"
+  },
+  {
+    "path": "public/brand/logos/logo-horizontal-branco.png",
+    "bytes": 47037,
+    "sha256": "8edf8b254bc6fdcf05c899e0f8881df9ef4338b08ab7c05c4e54b45feb010bcb"
+  },
+  {
+    "path": "public/brand/logos/logo-horizontal-branco.svg",
+    "bytes": 2423,
+    "sha256": "7d6949880b9808edb7b9f9fdb3b7f8e722d54845db138b062c210cbf7a6932d3"
+  },
+  {
+    "path": "public/brand/logos/logo-horizontal-monocromatico.png",
+    "bytes": 60474,
+    "sha256": "2eb188b000658acf733d4f52f5dff151b09bb74eb204d8a947c67c317f1fbe29"
+  },
+  {
+    "path": "public/brand/logos/logo-horizontal-monocromatico.svg",
+    "bytes": 2423,
+    "sha256": "21b8840c48e74e1aa5797419b88d3e7808bb90b9c86a186fc5b981b30977c82b"
+  },
+  {
+    "path": "public/brand/logos/logo-horizontal-negativo.png",
+    "bytes": 53343,
+    "sha256": "af8a2c74a8bc28e4c42060deb92b0bf152303294140af193de58a94d0d1ae5b4"
+  },
+  {
+    "path": "public/brand/logos/logo-horizontal-negativo.svg",
+    "bytes": 2423,
+    "sha256": "d39245a9c29217e7f3dbd4abd7add4744b02c400d2141a18288f706b2eaf8644"
+  },
+  {
+    "path": "public/brand/logos/logo-horizontal-principal.png",
+    "bytes": 61356,
+    "sha256": "e6cb1d3b56faa189b7a26684455fac2cb135c4e6ab91c8a7ef960bc0b214e077"
+  },
+  {
+    "path": "public/brand/logos/logo-horizontal-principal.svg",
+    "bytes": 2423,
+    "sha256": "9ce078f6a50c23c5ac1c9bcba7facedcc6ebebf7edc960dac9f67a285abf9250"
+  },
+  {
+    "path": "public/brand/logos/logo-vertical-branco.png",
+    "bytes": 71456,
+    "sha256": "70fb59a597095e2177fe1f6f45445d02c664493bc7ced7031463c18f2c14e22a"
+  },
+  {
+    "path": "public/brand/logos/logo-vertical-branco.svg",
+    "bytes": 2424,
+    "sha256": "aee442a654420e9e577482c632cf572c93dee0ff22155115bedbf2d25e306baf"
+  },
+  {
+    "path": "public/brand/logos/logo-vertical-monocromatico.png",
+    "bytes": 89612,
+    "sha256": "e6be1011fee92aca4fe8af57851a06f511ac7c10848dd62e9b58a85b44f33815"
+  },
+  {
+    "path": "public/brand/logos/logo-vertical-monocromatico.svg",
+    "bytes": 2424,
+    "sha256": "32db4ecaf3d6553be372fa1f5c2cb90bdeeb66f57b761b4d4cbde0afbf40d43a"
+  },
+  {
+    "path": "public/brand/logos/logo-vertical-negativo.png",
+    "bytes": 78902,
+    "sha256": "0126e4e980bbc95f1d1a0e78e5e61d5079a1c5a1f03e491064d11a09f84f2345"
+  },
+  {
+    "path": "public/brand/logos/logo-vertical-negativo.svg",
+    "bytes": 2424,
+    "sha256": "217bc2a2249d4cee895c8fa16aeaf8bd31561879ea0f0878257fb7725a1f45f2"
+  },
+  {
+    "path": "public/brand/logos/logo-vertical-principal.png",
+    "bytes": 89864,
+    "sha256": "648de6b44027df7c51f97058d5e4eb316dda7c0fedfbefc6e5ef664bd94be8d8"
+  },
+  {
+    "path": "public/brand/logos/logo-vertical-principal.svg",
+    "bytes": 2424,
+    "sha256": "850d99ae65deac6262380bb89390233e9b4007c90766bb491fe87e475568629e"
+  },
+  {
+    "path": "public/brand/logos/simbolo-branco.png",
+    "bytes": 48957,
+    "sha256": "633f2b1034fd23a4f0a2ea3bf2c8c45a5bb3068652b49c3786b1fa865f238807"
+  },
+  {
+    "path": "public/brand/logos/simbolo-branco.svg",
+    "bytes": 320,
+    "sha256": "36eaa28c19b78cb8dd290da5c95ab77c2966700da04ab919155fdfd04bb891e3"
+  },
+  {
+    "path": "public/brand/logos/simbolo-monocromatico.png",
+    "bytes": 60070,
+    "sha256": "062c81443df3ece81fe9e49abac720fbfb5f3349a4a77ea1c2fafa8edc24fcc7"
+  },
+  {
+    "path": "public/brand/logos/simbolo-monocromatico.svg",
+    "bytes": 320,
+    "sha256": "5cef6c2e8d6886dc4dd27fc9c7ed3d3ab7cb5823f83a625b2d5c4eae6eff8f2b"
+  },
+  {
+    "path": "public/brand/logos/simbolo-negativo.png",
+    "bytes": 60121,
+    "sha256": "e7fccd623b6b706a4e09a1100653d713df621c449b7ea309309f7424ba299754"
+  },
+  {
+    "path": "public/brand/logos/simbolo-negativo.svg",
+    "bytes": 320,
+    "sha256": "d642a0568bab3bce2ff5cfd859f69ae3407878a61e28a5f37d9fc8990ae34370"
+  },
+  {
+    "path": "public/brand/logos/simbolo-principal.png",
+    "bytes": 60541,
+    "sha256": "e2b818c9cd241dc44614ffc989e695b64b4234d94bccf8f58a8e3973ff5ad96f"
+  },
+  {
+    "path": "public/brand/logos/simbolo-principal.svg",
+    "bytes": 320,
+    "sha256": "6cff74bf520d0467b27da5a2bd27b387192007866523a74040d43efbe14ff47e"
+  }
+]
