@@ -76,6 +76,10 @@ test('image decoder rejects truncated files and oversized dimensions, normalizes
   const info = await sharp(output).metadata();
   assert.equal(info.format,'webp');
   assert.equal(info.exif,undefined);
+  const cropped=await sharp(await prepareImage(png,'image/png',{left:.25,top:.25,width:.5,height:.5})).metadata();
+  assert.equal(cropped.width,8);assert.equal(cropped.height,8);
+  await assert.rejects(()=>prepareImage(png,'image/png',{left:-1,top:0,width:1,height:1}),/Recorte/);
+  await assert.rejects(()=>prepareImage(png,'image/png',{left:0,top:0,width:2,height:1}),/Recorte/);
   const wide = await sharp({ create: { width: 4097, height: 1, channels: 3, background: '#fff' } }).png().toBuffer();
   await assert.rejects(() => prepareImage(wide,'image/png'), /4096/);
 });

@@ -2,7 +2,8 @@
 import sharp from "sharp";
 import { validateAsset, MAX_ASSET_BYTES } from "./assets";
 
-export async function prepareImage(bytes: Uint8Array, mime: string): Promise<Buffer> {
+export type ImageCrop = { left: number; top: number; width: number; height: number };
+export async function prepareImage(bytes: Uint8Array, mime: string, crop?: ImageCrop): Promise<Buffer> {
   validateAsset(bytes, mime);
   const image = sharp(bytes, { limitInputPixels: 16_000_000, animated: false, failOn: "warning" });
   const metadata = await image.metadata();
@@ -12,7 +13,15 @@ export async function prepareImage(bytes: Uint8Array, mime: string): Promise<Buf
     throw new Error("Use imagem estática com até 4096 × 4096 pixels e 16 megapixels.");
   }
   // Decode fully, apply orientation, strip EXIF/location and normalize to WebP.
-  const result = await image.rotate().webp({ quality: 85 }).toBuffer();
+  let pipeline = image.rotate();
+  if (crop) {
+    if (![crop.left,crop.top,crop.width,crop.height].every(Number.isFinite) || crop.left < 0 || crop.top < 0 || crop.width <= 0 || crop.height <= 0 || crop.left + crop.width > 1.000001 || crop.top + crop.height > 1.000001) throw new Error('Recorte inválido.');
+    const oriented = await pipeline.toBuffer({ resolveWithObject: true });
+    const w = oriented.info.width, h = oriented.info.height;
+    const left = Math.floor(crop.left * w), top = Math.floor(crop.top * h);
+    pipeline = sharp(oriented.data).extract({ left, top, width: Math.min(w-left,Math.max(1,Math.round(crop.width*w))), height: Math.min(h-top,Math.max(1,Math.round(crop.height*h))) });
+  }
+  const result = await pipeline.webp({ quality: 85 }).toBuffer();
   if (result.length > MAX_ASSET_BYTES) throw new Error("Imagem processada excede 5 MiB.");
   return result;
 }

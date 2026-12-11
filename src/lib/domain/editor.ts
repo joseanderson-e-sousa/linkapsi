@@ -2,7 +2,7 @@ import { defaultTheme, isWebUrl, type Theme, type Template, type PublishedSnapsh
 import { validateProfile, type ProfileValues } from '../../app/dashboard/profile-data';
 
 export type EditorBlock = { id: string; title: string; description: string; url: string; icon: 'none' | 'link' | 'phone' | 'instagram'; is_active: boolean };
-export type EditorData = { values: ProfileValues; template: Template; theme: Theme; positioning: string; approach: string; blocks: EditorBlock[] };
+export type EditorData = { values: ProfileValues; template: Template; theme: Theme; positioning: string; approach: string; blocks: EditorBlock[]; photo_path?: string|null; logo_path?: string|null };
 export const editorDefaults = { template: 'minimal' as Template, theme: defaultTheme, positioning: '', approach: '', blocks: [] as EditorBlock[] };
 
 export function validateEditor(input: unknown, publish = false): string[] {
@@ -10,6 +10,10 @@ export function validateEditor(input: unknown, publish = false): string[] {
   const data = input as EditorData;
   try {
     const errors = validateProfile(data.values, publish).errors;
+    for (const kind of ['photo','logo'] as const) {
+      const path=data[`${kind}_path`];
+      if (path != null && (typeof path !== 'string' || !new RegExp(`^[0-9a-f-]{36}/${kind}/[0-9a-f-]{36}\\.(webp|jpg|png)$`).test(path))) errors.push('Referência de imagem inválida.');
+    }
     if (!['elegance', 'minimal', 'essence'].includes(data.template)) errors.push('Selecione um template.');
     if (!data.theme || Object.keys(data.theme).length !== 4 || !/^#[a-f0-9]{6}$/i.test(data.theme.primary) || !/^#[a-f0-9]{6}$/i.test(data.theme.background) || !['sans', 'serif'].includes(data.theme.font) || !['rounded', 'square'].includes(data.theme.cards)) errors.push('Tema inválido.');
     for (const value of [data.positioning, data.approach]) if (typeof value !== 'string' || Array.from(value).length > 300) errors.push('Posicionamento e abordagem: até 300 caracteres.');
@@ -23,7 +27,7 @@ export function validateEditor(input: unknown, publish = false): string[] {
 export function editorSnapshot(data: EditorData): PublishedSnapshot & { positioning: string; approach: string } {
   const { slug: _slug, is_published: _published, ...content } = validateProfile(data.values, false).data;
   void _slug; void _published;
-  return { version: 1, content: { ...content, photo_url: null }, template: data.template, theme: data.theme, assets: [], photo_path: null, logo_path: null, positioning: data.positioning, approach: data.approach,
+  return { version: 1, content: { ...content, photo_url: null }, template: data.template, theme: data.theme, assets: [], photo_path: data.photo_path ?? null, logo_path: data.logo_path ?? null, positioning: data.positioning, approach: data.approach,
     blocks: data.blocks.filter(b => b.is_active).map((b, position) => ({ ...b, type: 'card', position })) };
 }
 

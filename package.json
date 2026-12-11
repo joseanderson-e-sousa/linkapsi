@@ -8,7 +8,7 @@
     "start": "next start",
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
-    "test": "node --test tests/domain.test.cjs tests/database.test.mjs tests/integration.test.cjs",
+    "test": "node --test tests/domain.test.cjs tests/database.test.mjs tests/integration.test.cjs tests/public-renderer.test.cjs",
     "test:routes": "node --test tests/routes.test.mjs"
   },
   "dependencies": {

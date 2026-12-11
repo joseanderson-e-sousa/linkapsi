@@ -4,6 +4,8 @@ import { LandingHeader } from "./header";
 import { ButtonLink } from "../ui/button";
 import { Badge } from "../ui/feedback";
 import { Brand } from "../brand/brand";
+import { TemplateDemo } from './template-demo';
+import { alphaEditorEnabled } from '@/lib/release';
 
 const features = [
   { icon: Laptop, title: "Presença profissional", text: "Um espaço para apresentar sua atuação, sua abordagem e seus canais de contato." },
@@ -23,6 +25,7 @@ const questions = [
   ["Os três templates já estão disponíveis?", "Ainda não. Elegance, Minimal e Essence estão em preparação. Neste momento, você pode criar sua conta e usar a página profissional disponível."],
 ];
 export function Landing() {
+  const templatesAvailable = alphaEditorEnabled();
   return <div className="institutional min-h-dvh">
     <a href="#conteudo" className="skip-link">Pular para o conteúdo</a>
     <div className="mx-auto max-w-[1536px] bg-surface/60 sm:m-4 sm:rounded-lk-xl sm:border sm:border-white lg:mx-auto lg:my-6">
@@ -39,11 +42,11 @@ export function Landing() {
             </div>
             <ul className="mt-6 flex flex-wrap gap-x-5 gap-y-3 text-xs sm:text-sm">{["Gratuito", "Fácil de usar", "Seu espaço"].map(text => <li key={text} className="flex items-center gap-2"><span className="rounded-full bg-brand-100 p-1 text-primary"><Check size={14} aria-hidden="true" /></span>{text}</li>)}</ul>
           </div>
-          {/* Official graphics only. Phone/portrait composition awaits independent assets. */}
-          <div aria-hidden="true" className="relative isolate flex min-h-[260px] items-center justify-center sm:min-h-[340px] lg:min-h-[430px]">
+          <div className="landing-preview relative isolate flex min-h-[440px] items-center justify-center sm:min-h-[500px]">
             <Image src="/brand/graphics/grafismo-moldura.svg" alt="" fill className="object-contain" sizes="(max-width: 1023px) 90vw, 500px" priority />
-            <Image src="/brand/graphics/grafismo-fita.svg" alt="" width={480} height={240} className="relative w-full max-w-[480px]" priority />
-            <Image src="/brand/logos/simbolo-principal.svg" alt="" width={110} height={110} className="absolute w-28 sm:w-36" priority />
+            <TemplateDemo template="minimal" phone/>
+            <span className="absolute right-0 bottom-14 rounded-lk-lg border border-border bg-surface p-4 text-sm font-medium shadow-lk-md">Seu espaço profissional</span>
+            <p className="absolute -bottom-6 text-xs text-text-secondary">Demonstração ilustrativa do template</p>
           </div>
         </section>
         <section id="recursos" aria-labelledby="features-title" className="mx-auto max-w-7xl scroll-mt-6 px-4 pb-12 sm:px-6 lg:px-8 lg:pb-16">
@@ -55,9 +58,9 @@ export function Landing() {
         </section>
         <section id="templates" aria-labelledby="templates-title" className="mx-auto max-w-7xl scroll-mt-6 px-4 sm:px-6 lg:px-8">
           <div className="grid gap-8 rounded-lk-xl border border-border bg-brand-50/60 p-5 sm:p-8 lg:grid-cols-[1fr_2fr]">
-            <div><p className="text-xs font-semibold tracking-wide text-primary">TEMPLATES PROFISSIONAIS</p><h2 id="templates-title" className="mt-4 text-lk-h1 tracking-tight">Três estilos.<br />A sua identidade.</h2><p className="mt-4 text-sm leading-6 text-text-secondary">Conheça as direções visuais em preparação para sua página profissional.</p></div>
-            <div className="grid gap-4 sm:grid-cols-3">{templates.map(({ name, text }) => <article key={name} className="flex flex-col rounded-lk-lg border border-border bg-surface p-5 shadow-lk-sm">
-              <Badge>Em preparação</Badge><h3 className="mt-6 text-xl font-semibold">{name}</h3><p className="mt-3 text-sm leading-6 text-text-secondary">{text}</p>
+            <div><p className="text-xs font-semibold tracking-wide text-primary">TEMPLATES PROFISSIONAIS</p><h2 id="templates-title" className="mt-4 text-lk-h1 tracking-tight">Três estilos.<br />A sua identidade.</h2><p className="mt-4 text-sm leading-6 text-text-secondary">{templatesAvailable ? 'Escolha a composição que mais combina com seu trabalho.' : 'Conheça os três modelos. A seleção de templates ainda não está liberada neste ambiente.'}</p><p className="mt-3 text-xs text-text-muted">Prévias ilustrativas, sem dados de profissionais.</p></div>
+            <div className="grid gap-4 sm:grid-cols-3">{templates.map(({ name, text }) => <article key={name} className="flex flex-col overflow-hidden rounded-lk-lg border border-border bg-surface shadow-lk-sm">
+              <TemplateDemo template={name.toLowerCase() as 'minimal'|'elegance'|'essence'}/><div className="p-4"><h3 className="text-xl font-semibold">{name}</h3><p className="mt-3 text-sm leading-6 text-text-secondary">{text}</p></div>
             </article>)}</div>
           </div>
         </section>
@@ -72,7 +75,7 @@ export function Landing() {
         <section id="duvidas" aria-labelledby="faq-title" className="mx-auto max-w-3xl scroll-mt-6 px-4 pb-14 sm:px-6 lg:pb-20">
           <h2 id="faq-title" className="mb-8 text-center text-lk-h1 tracking-tight">Dúvidas frequentes</h2>
           <div className="divide-y divide-border border-y border-border">{questions.map(([title, text]) => <details key={title} className="group py-1">
-            <summary className="flex min-h-16 cursor-pointer list-none items-center justify-between gap-4 rounded px-1 py-4 text-sm font-semibold [&::-webkit-details-marker]:hidden">{title}<ChevronDown size={20} aria-hidden="true" className="group-open:rotate-180" /></summary><p className="px-1 pb-5 text-sm leading-6 text-text-secondary">{text}</p>
+            <summary className="flex min-h-16 cursor-pointer list-none items-center justify-between gap-4 rounded px-1 py-4 text-sm font-semibold [&::-webkit-details-marker]:hidden">{title}<ChevronDown size={20} aria-hidden="true" className="group-open:rotate-180" /></summary><p className="px-1 pb-5 text-sm leading-6 text-text-secondary">{title === 'Os três templates já estão disponíveis?' ? templatesAvailable ? 'Sim. Você pode escolher Elegance, Minimal ou Essence no editor e revisar sua página antes de publicar.' : 'A seleção dos três templates ainda não está liberada neste ambiente. O painel apresenta os recursos disponíveis para sua conta.' : text}</p>
           </details>)}</div>
         </section>
         <section aria-labelledby="cta-title" className="mx-auto max-w-7xl px-4 pb-8 sm:px-6 lg:px-8">

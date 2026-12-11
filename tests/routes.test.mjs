@@ -84,8 +84,8 @@ for (const mode of ['legacy', 'snapshots', 'alpha']) test(`routes with local Sup
       const response = await fetch(base+'/dashboard',{headers:{Cookie:`sb-127-auth-token=base64-${encode(session)}`}});
       assert.equal(response.status,200);
       const dashboardHtml = await response.text();
-      assert.match(dashboardHtml,/Prévia privada/);assert.match(dashboardHtml,/Adicionar bloco/);assert.match(dashboardHtml,/Copiar link público/);
-      assert.match(dashboardHtml,/professional-essence/);assert.match(dashboardHtml,/Fotografia e logo indisponíveis/);
+      assert.match(dashboardHtml,/Prévia do rascunho/);assert.match(dashboardHtml,/Editar página/);assert.match(dashboardHtml,/Copiar link público/);
+      assert.match(dashboardHtml,/professional-essence/);assert.match(dashboardHtml,/Configurações/);
       assert.ok(requests.some(path=>path.startsWith('/rest/v1/links?')));
     }
   } finally {

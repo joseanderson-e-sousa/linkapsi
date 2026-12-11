@@ -1,0 +1,3 @@
+# Product Experience — complemento v2.0 (proposta)
+Não substitui o Design System v1.0 nem o inventário anterior. Referências novas são propostas para aprovação; landing anterior permanece aprovada. Abra preview.html no navegador. Nenhum código funcional foi alterado. Dados fictícios e avatar de iniciais são demonstração, não assets de pacientes ou profissionais.
+Ordem: auditoria e autorização → fundação → templates → editor → dashboard → onboarding → institucional → QA. Consulte 01–06 e PROMPT-CODEX.md. Não copie HTML para produção: reconstrua com componentes existentes. Não sobrescreva AGENTS.md; integre apenas regras aprovadas. Registre cada gate e preserve alterações locais.

@@ -133,7 +133,7 @@ test("image delivery decodes bytes and refuses corrupt published objects", async
     "@/lib/supabase/server": {},
     "@/lib/release": { snapshotsEnabled:() => true, mutationsPaused:() => false },
     "@/lib/domain/assets": assets, "@/lib/domain/prepare-image": image,
-    "@/lib/server/page-assets": {},
+    "@/lib/server/page-assets": {}, "@/lib/server/asset-writer": {},
   });
   const req = new Request("https://app.test/api/assets?path="+encodeURIComponent(path));
   assert.equal((await route.GET(req)).status,404);
@@ -198,7 +198,28 @@ test('alpha editor rejects disabled, unauthenticated, malformed and conflicting 
 test('upload stays disabled even for direct same-origin requests',async()=>{
   const route=load('src/app/api/assets/route.ts',{
     '@/lib/supabase/public':{},'@/lib/supabase/server':{},'@/lib/release':{uploadsEnabled:()=>false},
-    '@/lib/domain/assets':{},'@/lib/domain/prepare-image':{},'@/lib/server/page-assets':{},
+    '@/lib/domain/assets':{},'@/lib/domain/prepare-image':{},'@/lib/server/page-assets':{},'@/lib/server/asset-writer':{},
   });
   assert.equal((await route.POST(new Request('https://app.test/api/assets',{method:'POST',headers:{Origin:'https://app.test'},body:'bad'}))).status,503);
+});
+
+test('enabled upload authenticates, checks CSRF, bounds streaming body and never updates draft implicitly',async()=>{
+  let user={id:'11111111-1111-4111-8111-111111111111'}, stored=0;
+  const route=load('src/app/api/assets/route.ts',{
+    '@/lib/supabase/public':{},
+    '@/lib/supabase/server':{createClient:async()=>({auth:{getUser:async()=>({data:{user}})}})},
+    '@/lib/release':{uploadsEnabled:()=>true,snapshotsEnabled:()=>true,mutationsPaused:()=>false},
+    '@/lib/domain/assets':domainAssets,'@/lib/domain/prepare-image':{},
+    '@/lib/server/asset-writer':{createAssetWriter:()=>({})},
+    '@/lib/server/page-assets':{storeImage:async()=>{stored++;return 'verified-path';}},
+  });
+  const request=(origin='https://app.test',body='bytes',kind='photo')=>new Request('https://app.test/api/assets?kind='+kind,{method:'POST',headers:{Origin:origin,'Content-Type':'image/png'},body});
+  assert.equal((await route.POST(request('https://other.test'))).status,403);
+  user=null;assert.equal((await route.POST(request())).status,401);
+  user={id:'11111111-1111-4111-8111-111111111111'};
+  assert.equal((await route.POST(request('https://app.test','x','invalid'))).status,400);
+  assert.equal((await route.POST(request('https://app.test',new Uint8Array(5242881)))).status,413);
+  assert.equal(stored,0);
+  const response=await route.POST(request());assert.equal(response.status,200);assert.equal(stored,1);
+  assert.deepEqual(await response.json(),{path:'verified-path'});
 });

@@ -1,13 +1,18 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { randomUUID } from "node:crypto";
+import { randomUUID, createHash } from "node:crypto";
 import { ASSET_BUCKET, assetPath, ownsAsset, type AssetKind } from "../domain/assets";
-import { prepareImage } from "../domain/prepare-image";
+import { prepareImage, type ImageCrop } from "../domain/prepare-image";
 
-export async function storeImage(client: SupabaseClient, owner: string, kind: AssetKind, bytes: Uint8Array, mime: string) {
-  const normalized = await prepareImage(bytes, mime);
+export async function storeImage(client: SupabaseClient, owner: string, kind: AssetKind, bytes: Uint8Array, mime: string, crop?: ImageCrop) {
+  const normalized = await prepareImage(bytes, mime, crop);
   const path = assetPath(owner, kind, randomUUID(), "image/webp");
   const { error } = await client.storage.from(ASSET_BUCKET).upload(path, normalized, { contentType: "image/webp", upsert: false });
   if (error) throw new Error("Não foi possível armazenar a imagem.");
+  const { error: attestationError } = await client.rpc('attest_page_asset', {
+    asset_path: path, asset_owner: owner, asset_kind: kind,
+    digest: createHash('sha256').update(normalized).digest('hex'),
+  });
+  if (attestationError) throw new Error('Não foi possível verificar a imagem. Tente novamente.');
   return path;
 }
 

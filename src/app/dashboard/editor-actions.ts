@@ -36,7 +36,7 @@ export async function saveEditor(_state: EditorState, form: FormData): Promise<E
       const { data: profile, error } = await client.from('profiles').select('id').eq('user_id', user.id).single();
       if (error || !profile) return { revision, saved, errors: ['Não foi possível consultar sua página.'] };
       const result = await client.rpc(intent === 'publish' ? 'publish_alpha_page' : 'unpublish_page', { target: profile.id, ...(intent === 'publish' ? { expected_revision: revision } : {}) });
-      if (result.error) return { revision, saved, errors: [intent === 'publish' ? 'Rascunho salvo; publicação não concluída. Confira os campos. Imagens estão bloqueadas neste Alpha.' : 'Não foi possível despublicar.'] };
+      if (result.error) return { revision, saved, errors: [intent === 'publish' ? 'Rascunho salvo; publicação não concluída. Confira os campos e a verificação das imagens.' : 'Não foi possível despublicar.'] };
     }
     revalidatePath('/dashboard');
     return { revision, saved, success: intent === 'draft' ? 'Rascunho salvo. A versão publicada foi preservada.' : intent === 'publish' ? 'Página publicada.' : 'Página despublicada.' };

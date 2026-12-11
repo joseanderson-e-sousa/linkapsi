@@ -1,0 +1,23 @@
+{
+  "minimal": {
+    "background": "#FCF7F9",
+    "text": "#26232E",
+    "action": "#68264F",
+    "surface": "#F4E8EF",
+    "detail": "#E8D6E2"
+  },
+  "elegance": {
+    "background": "#FAEEDF",
+    "text": "#33241D",
+    "action": "#934C30",
+    "surface": "#F4E3D2",
+    "detail": "#D9B99D"
+  },
+  "essence": {
+    "background": "#F7EEDD",
+    "text": "#34492B",
+    "action": "#8A4C32",
+    "surface": "#E4E9D8",
+    "detail": "#78865F"
+  }
+}

@@ -1,0 +1,13 @@
+# Interfaces v4 — referência aprovada
+A prancha references/interfaces-approved.png rege composição de editor, dashboard, seleção de templates e configurações. É uma referência raster, não código nem fonte de tokens. O DS v1 prevalece: Inter na UI administrativa, roxo sólido #6552D0, hover #5844BA, borda #E4E0ED, sidebar clara conforme DS (não reproduzir gradientes ou logo inventado da prancha). Usar logo oficial. Templates públicos v3 prevalecem sobre qualquer miniatura desta prancha. Não adicionar sino, suporte, preferências, fundos ou controles sem suporte funcional.
+## Editor
+Desktop: sidebar 248px, cabeçalho com título, estado real de salvamento, prévia e publicar; painel de propriedades 320–400px e área de preview flexível. Categorias perfil, aparência, templates, blocos e publicação. Preview usa o mesmo renderer público com dados de rascunho, sem publicar. Alternância celular/computador; largura mobile de referência 375px. Controles de cor, fonte, cards, foto, logo e blocos somente se suportados; não simular persistência. Reordenar com teclado e botões quando suportado. Estados carregando, salvando, salvo, erro e alterações pendentes; respeitar contratos existentes. Publicar/despublicar com confirmação e feedback real.
+Mobile: cabeçalho compacto, alternância Editar/Prévia, categorias acessíveis, formulário em coluna, ações acessíveis sem sobreposição ao teclado. Sem sidebar fixa; navegação conforme DS. Alvos 44px.
+## Dashboard
+Sidebar administrativa, saudação, card da única página com miniatura real, URL, estado rascunho/publicado, editar, copiar link e abrir página quando publicada. Estado inicial com CTA criar página. Sem métricas fictícias. Erros e carregamento explícitos.
+## Onboarding
+Seleção de três templates v3 com miniaturas fiéis; informações profissionais; conteúdo; revisão. Reutilizar dados existentes, permitir voltar sem perder alterações, não publicar automaticamente. Se não houver suporte para etapas persistentes, usar fluxo existente e reportar limite.
+## Conta e institucional
+Conta: dados e segurança suportados, sem preferências fictícias. Landing aprovada v1 permanece referência. Login/cadastro/recuperação: aplicar DS aos fluxos existentes, sem alterar validações ou inventar requisitos. Autenticação definitiva ainda não tem prancha aprovada.
+## Aceite
+Testar 320/375/768/1024/1440px, foco, teclado, contraste AA, movimento reduzido, conteúdo longo, sem foto e sem blocos. Capturas reais de cada template e editor desktop/mobile, dashboard, onboarding, conta e autenticação. Verificar salvamento, snapshots, publicação e despublicação, links públicos sem marca. Não declarar aprovação visual automática.

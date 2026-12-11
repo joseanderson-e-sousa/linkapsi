@@ -1,0 +1,183 @@
+[
+  {
+    "name": "elegance",
+    "width": 320,
+    "scrollWidth": 305,
+    "height": 1733,
+    "unlabeled": 0
+  },
+  {
+    "name": "elegance",
+    "width": 375,
+    "scrollWidth": 360,
+    "height": 1651,
+    "unlabeled": 0
+  },
+  {
+    "name": "elegance",
+    "width": 768,
+    "scrollWidth": 753,
+    "height": 1830,
+    "unlabeled": 0
+  },
+  {
+    "name": "elegance",
+    "width": 1024,
+    "scrollWidth": 1009,
+    "height": 1289,
+    "unlabeled": 0
+  },
+  {
+    "name": "elegance",
+    "width": 1440,
+    "scrollWidth": 1425,
+    "height": 1279,
+    "unlabeled": 0
+  },
+  {
+    "name": "minimal",
+    "width": 320,
+    "scrollWidth": 305,
+    "height": 1721,
+    "unlabeled": 0
+  },
+  {
+    "name": "minimal",
+    "width": 375,
+    "scrollWidth": 360,
+    "height": 1598,
+    "unlabeled": 0
+  },
+  {
+    "name": "minimal",
+    "width": 768,
+    "scrollWidth": 753,
+    "height": 1429,
+    "unlabeled": 0
+  },
+  {
+    "name": "minimal",
+    "width": 1024,
+    "scrollWidth": 1009,
+    "height": 1622,
+    "unlabeled": 0
+  },
+  {
+    "name": "minimal",
+    "width": 1440,
+    "scrollWidth": 1425,
+    "height": 1622,
+    "unlabeled": 0
+  },
+  {
+    "name": "essence",
+    "width": 320,
+    "scrollWidth": 305,
+    "height": 1707,
+    "unlabeled": 0
+  },
+  {
+    "name": "essence",
+    "width": 375,
+    "scrollWidth": 360,
+    "height": 1631,
+    "unlabeled": 0
+  },
+  {
+    "name": "essence",
+    "width": 768,
+    "scrollWidth": 753,
+    "height": 1807,
+    "unlabeled": 0
+  },
+  {
+    "name": "essence",
+    "width": 1024,
+    "scrollWidth": 1009,
+    "height": 1063,
+    "unlabeled": 0
+  },
+  {
+    "name": "essence",
+    "width": 1440,
+    "scrollWidth": 1425,
+    "height": 1086,
+    "unlabeled": 0
+  },
+  {
+    "name": "editor-fotografia",
+    "width": 1440,
+    "scrollWidth": 1425,
+    "height": 2847,
+    "unlabeled": 0
+  },
+  {
+    "name": "upload-recorte",
+    "width": 1440,
+    "scrollWidth": 1425,
+    "height": 3059,
+    "unlabeled": 0
+  },
+  {
+    "name": "upload-concluido",
+    "width": 1440,
+    "scrollWidth": 1425,
+    "height": 2847,
+    "unlabeled": 0
+  },
+  {
+    "test": "binary upload, crop and save preserve published photograph",
+    "passed": true
+  },
+  {
+    "name": "upload-logotipo",
+    "width": 1440,
+    "scrollWidth": 1425,
+    "height": 2927,
+    "unlabeled": 0
+  },
+  {
+    "test": "transparent logo upload and persistence",
+    "passed": true
+  },
+  {
+    "name": "editor-preview-desktop",
+    "width": 1440,
+    "scrollWidth": 1425,
+    "height": 2927,
+    "unlabeled": 0
+  },
+  {
+    "name": "editor-preview-mobile",
+    "width": 375,
+    "scrollWidth": 360,
+    "height": 1359,
+    "unlabeled": 0
+  },
+  {
+    "test": "customized style prompts; cancel preserves selection; restore applies preset",
+    "passed": true
+  },
+  {
+    "name": "editor-estilo-original",
+    "width": 1440,
+    "scrollWidth": 1425,
+    "height": 1030,
+    "unlabeled": 0
+  },
+  {
+    "test": "template selection applies original style and preserves photo",
+    "passed": true
+  },
+  {
+    "test": "publication receives verified image; draft removal preserves snapshot",
+    "passed": true
+  },
+  {
+    "name": "upload-remocao",
+    "width": 375,
+    "scrollWidth": 360,
+    "height": 2813,
+    "unlabeled": 0
+  }
+]

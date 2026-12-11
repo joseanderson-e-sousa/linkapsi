@@ -11,5 +11,7 @@ export function alphaEditorEnabled() {
   return snapshotsEnabled() && process.env.LINKAPSI_ALPHA_EDITOR === 'true';
 }
 
-// Deliberately not configurable until binary attestation has been homologated.
-export function uploadsEnabled(): boolean { return false; }
+// Enable only after authorized 005 + real Storage/Auth homologation.
+export function uploadsEnabled(): boolean {
+  return alphaEditorEnabled() && process.env.LINKAPSI_VERIFIED_UPLOADS === 'true';
+}

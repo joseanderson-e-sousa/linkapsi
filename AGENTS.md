@@ -84,3 +84,25 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
   além de migrations incrementais e testes. Esta autorização supera as restrições
   temporárias de UI/editor acima; layouts continuam provisórios. SQL remoto,
   cutover definitivo, push, deploy e disponibilização exigem autorização específica.
+
+## Product Experience — autorização visual final (2026-12-08)
+
+- Implementação visual incremental autorizada: componentes, três templates,
+  editor desktop/mobile, dashboard, onboarding, conta, landing e autenticação.
+  Esta autorização supera somente as restrições visuais temporárias acima.
+- Precedência: segurança e contratos técnicos existentes; Design System v1.0
+  para identidade/tokens/componentes; Templates v3.0 para páginas públicas;
+  Interfaces v4.0 para composição administrativa; Product Experience v2.0
+  para especificações gerais não conflitantes. A landing aprovada v1 permanece.
+- Ler `docs/design/product-experience/interfaces-v4/PROMPT-MESTRE.md`.
+  Não implementar templates v2 nem miniaturas divergentes da prancha v4.
+  Usar logos oficiais e tokens do DS, sem copiar inconsistências das pranchas.
+- Preservar arquitetura, banco/RLS, autenticação, snapshots, publicação e
+  despublicação. Gates de editor, cutover e upload continuam vigentes.
+  Propriedades sem contrato são pendências, não autorização para migrations.
+- Preview e página pública compartilham renderer, com rascunho e snapshot
+  separados. Sem marca Linkapsi no público, Premium, dados inventados, deploy
+  automático, SQL remoto ou push. Preservar materiais e alterações do usuário.
+- Capturar interfaces reais e templates desktop/mobile; verificar 320, 375,
+  768, 1024 e 1440 px, acessibilidade e scripts existentes. Testes locais não
+  homologam banco remoto nem substituem revisão visual humana.
