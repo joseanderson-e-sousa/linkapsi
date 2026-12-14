@@ -34,7 +34,7 @@ try {
  await navigate('http://127.0.0.1:3100/');await viewport(1440);await evaluate(`document.body.style.zoom='2'`);await capture('landing-zoom-200',1440);
  console.log(await evaluate(`JSON.stringify([...document.querySelectorAll('body *')].filter(e=>e.getBoundingClientRect().right>innerWidth && e.getBoundingClientRect().width>0).map(e=>({tag:e.tagName,cls:e.className,right:e.getBoundingClientRect().right,width:e.getBoundingClientRect().width})).slice(0,25))`));
  } else {
- const widths=[320,375,768,1024,1440];
+ const widths=[320,375,390,768,1024,1440];
  await fetch('http://127.0.0.1:3101/fixture?scenario=minimal');
  for(const template of ['elegance','minimal','essence']){await navigate(`http://127.0.0.1:3100/p/${template}`);for(const width of widths)await capture(template,width);}
  for(const [path,name] of [['/','landing'],['/login','login'],['/cadastro','cadastro'],['/recuperar-senha','recuperacao']]){await navigate('http://127.0.0.1:3100'+path);for(const width of widths)await capture(name,width);}

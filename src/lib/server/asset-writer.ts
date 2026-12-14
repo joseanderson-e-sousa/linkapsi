@@ -2,18 +2,20 @@ import 'server-only';
 import { createClient } from '@supabase/supabase-js';
 import { getSupabaseEnv } from '../supabase/env';
 
-// Dedicated, expiring JWT with role linkapsi_asset_writer. Never service_role.
-// Provisioned manually after Storage/Auth staging verification; never sent to UI.
+// Native Supabase secret key. This module is server-only and is never imported
+// by client components. The caller must authenticate the user and validate
+// ownership before requesting this narrowly-scoped storage client.
 export function createAssetWriter() {
-  const { url, publishableKey } = getSupabaseEnv();
-  const token = process.env.LINKAPSI_ASSET_WRITER_TOKEN;
-  if (!token) throw new Error('Upload não configurado.');
-  const claims = JSON.parse(Buffer.from(token.split('.')[1], 'base64url').toString());
-  if (claims.role !== 'linkapsi_asset_writer' || !Number.isFinite(claims.exp) || claims.exp * 1000 <= Date.now()) throw new Error('Credencial de upload inválida.');
-  return createClient(url, publishableKey, { auth: { persistSession: false, autoRefreshToken: false }, global: { headers: { Authorization: `Bearer ${token}` } } });
+  const { url } = getSupabaseEnv();
+  const secretKey = process.env.SUPABASE_SECRET_KEY;
+  if (!secretKey || !/^sb_secret_[A-Za-z0-9_-]+$/.test(secretKey)) {
+    throw new Error('Upload não configurado.');
+  }
+  return createClient(url, secretKey, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
 }
 
-// Configuration check only: real gateway permissions still require staging QA.
 export function assetWriterConfigured() {
-  try { createAssetWriter(); return true; } catch { return false; }
+  return Boolean(process.env.SUPABASE_SECRET_KEY && /^sb_secret_[A-Za-z0-9_-]+$/.test(process.env.SUPABASE_SECRET_KEY));
 }

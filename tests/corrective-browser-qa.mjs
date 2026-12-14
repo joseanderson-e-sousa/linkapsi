@@ -39,7 +39,7 @@ async function settle(){await delay(500);for(let i=0;i<150;i++){if(!(await textI
 await send('Page.enable');await send('Runtime.enable');
 try {
  await fetch('http://127.0.0.1:3101/fixture?scenario=minimal');
- if(!process.argv.includes('--editor-only'))for(const template of ['elegance','minimal','essence']){await navigate('http://127.0.0.1:3100/p/'+template);for(const width of [320,375,768,1024,1440])await capture(template,width);}
+ if(!process.argv.includes('--editor-only'))for(const template of ['elegance','minimal','essence']){await navigate('http://127.0.0.1:3100/p/'+template);for(const width of [320,375,390,768,1024,1440])await capture(template,width);}
  if(!process.argv.includes('--captures-only')) {
  await navigate('http://127.0.0.1:3101/preview-session');await delay(700);await viewport(1440);await click('Minha página');
  await capture('editor-fotografia',1440);
@@ -47,6 +47,12 @@ try {
  const input=await send('DOM.getDocument');
  const query=await send('DOM.querySelector',{nodeId:input.root.nodeId,selector:'input[type=file]'});
  await send('DOM.setFileInputFiles',{nodeId:query.nodeId,files:[resolve('public/demo/professional-synthetic.png')]});await delay(700);
+ await field('input[type=range]', '1.5');
+ await evaluate("(()=>{const controls=document.querySelectorAll('input[type=range]');for(const [i,value] of [[1,'30'],[2,'70']]){Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(controls[i],value);controls[i].dispatchEvent(new Event('input',{bubbles:true}));controls[i].dispatchEvent(new Event('change',{bubbles:true}));}})()");
+ if(!(await evaluate("[...document.querySelectorAll('input[type=range]')].map(e=>e.value).join(',')==='1.5,30,70'")))throw Error('Crop controls did not update');
+ await field('input[type=range]', '1.5');
+ await evaluate("(()=>{const controls=document.querySelectorAll('input[type=range]');for(const [i,value] of [[1,'30'],[2,'70']]){Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(controls[i],value);controls[i].dispatchEvent(new Event('input',{bubbles:true}));controls[i].dispatchEvent(new Event('change',{bubbles:true}));}})()");
+ if(!(await evaluate("[...document.querySelectorAll('input[type=range]')].map(e=>e.value).join(',')==='1.5,30,70'")))throw Error('Crop controls did not update');
  await capture('upload-recorte',1440);await click('Usar imagem');await settle();
  if(await textIncludes('Não foi possível enviar'))throw Error('Upload failed');
  await assertImage('.editor-preview .professional-portrait img');await capture('upload-concluido',1440);await click('Salvar rascunho');await settle();await waitText('Rascunho salvo.');
@@ -62,7 +68,7 @@ try {
  await click('Computador');await capture('editor-preview-desktop',1440);
  const overflow=await evaluate("(()=>{const e=document.querySelector('.preview-scroll');return e.scrollWidth>e.clientWidth;})()");if(overflow)throw Error('Horizontal preview overflow');
  if(!(await evaluate("document.querySelector('.preview-frame').getBoundingClientRect().width>300")))throw Error('Preview collapsed');
- for(const width of [320,375,768,1024,1440]){await viewport(width);if(width<1024)await click('Prévia');await capture('editor-preview',width);if(!(await evaluate("document.querySelector('.preview-frame').getBoundingClientRect().width>200")))throw Error('Preview collapsed');if(width<1024)await click('Editar');}await viewport(1440);await click('Celular');await viewport(375);await click('Prévia');await capture('editor-preview-mobile',375);await viewport(1440);
+ for(const width of [320,375,390,768,1024,1440]){await viewport(width);if(width<1024)await click('Prévia');await capture('editor-preview',width);if(!(await evaluate("document.querySelector('.preview-frame').getBoundingClientRect().width>200")))throw Error('Preview collapsed');if(width<1024)await click('Editar');}await viewport(1440);await click('Celular');await viewport(375);await click('Prévia');await capture('editor-preview-mobile',375);await viewport(1440);
  await click('Templates');await evaluate("document.querySelectorAll('input[name=template-choice]')[0].click()");await delay(300);
  await click('Aparência');if(!(await evaluate("document.querySelector('input[type=color]').value==='#934c30'")))throw Error('Preset not applied');
  await field('input[type=color]','#123456');await click('Templates');acceptDialog=false;
@@ -104,10 +110,10 @@ try {
  results.push({test:'unpublish revokes public image delivery',passed:true});
  for(const scenario of ['long','empty']) {
   await fetch('http://127.0.0.1:3101/fixture?scenario='+scenario);
-  for(const template of ['elegance','minimal','essence']){await navigate('http://127.0.0.1:3100/p/'+template);for(const width of [320,375,768,1024,1440]) {await viewport(width);if(await evaluate('document.documentElement.scrollWidth>innerWidth'))throw Error('Overflow '+scenario+' '+template+' '+width);}}
+  for(const template of ['elegance','minimal','essence']){await navigate('http://127.0.0.1:3100/p/'+template);for(const width of [320,375,390,768,1024,1440]) {await viewport(width);if(await evaluate('document.documentElement.scrollWidth>innerWidth'))throw Error('Overflow '+scenario+' '+template+' '+width);}}
   await capture('template-'+scenario,375);
  }
- results.push({test:'three templates with long/empty content, 320/375/768/1024/1440 without overflow',passed:true});
+ results.push({test:'three templates with long/empty content, 320/375/390/768/1024/1440 without overflow',passed:true});
  }
  console.log(JSON.stringify(results,null,2));
 } catch(error){console.error(await evaluate('document.body.innerText'));throw error;} finally {await writeFile(output+(process.argv.includes('--captures-only')?'/captures-results.json':'/browser-results.json'),JSON.stringify(results,null,2));ws.close();chrome.kill();}

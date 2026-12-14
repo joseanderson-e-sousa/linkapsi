@@ -1,4 +1,82 @@
-# Release Candidate 01 — 14/12/2026
+# Sprint RC1 — investigação de assinatura, 14/12/2026
+
+Base real: `02933fc`, branch `feat/alpha-mvp`. Única alteração preexistente:
+logs em `src/lib/server/page-assets.ts`, que também removeram `return path`.
+Retorno restaurado; intenção dos logs preservada com categorias fixas, sem
+mensagens arbitrárias do upstream. `asset-writer.ts` usa `accessToken` e rejeita
+estrutura inválida, algoritmo não permitido, expiração e `nbf` futuro.
+
+**Estado atual: em desenvolvimento; P0 remoto aberto.** O histórico abaixo não
+descreve a configuração atual. PO informou 001–006 aplicadas e verificações
+estruturais 005/006 aprovadas. Não reaplicar migrations; nenhuma foi executada.
+
+Evidências novas:
+- `@next/env` carrega token HS256 de três partes, assinatura de 32 bytes, papel
+  correto, sem whitespace, sem `kid`, já expirado; gate de uploads ligado.
+- Probe real somente de leitura: Storage HTTP 400 / categoria `signature`;
+  PostgREST HTTP 401 inconclusivo. Nenhum objeto/RPC de escrita foi criado.
+- Expiração é bloqueio atual comprovado; não explica por si só a rejeição de
+  assinatura. Segredo incorreto versus chave não aceita ainda não distinguidos.
+- SDK instalado preserva Authorization explícito. Teste novo com SDK real e
+  fetch interceptado comprova transporte exato via `accessToken` para Storage e
+  RPC, sem rede. Chave publishable + JWT customizado é padrão documentado.
+- `npm test`: 33/33 passaram (domínio, integração com mocks, PGlite e renderer).
+  Não equivale a homologação remota.
+- `npm run build`, `npm run lint`, `npm run typecheck`: aprovados em Node 22.18.0.
+  `npm audit`: zero vulnerabilidades. `git diff --check`: aprovado.
+- Chrome real + simulador: corrective QA completo, 37 capturas/medições e 8
+  verificações funcionais; general browser QA, 96 capturas/medições e 9 verificações
+  funcionais. Sem overflow/controles sem nome detectados em 320/375/390/768/1024/1440.
+  Capturas em `docs/qa/rc1/` e `docs/qa/product-experience/`. Inspeção visual por
+  amostragem dos três templates realizada; aprovação humana permanece pendente.
+  Reexecução do editor com zoom 1,5, X=30 e Y=70 aprovada: mais 19 capturas/
+  medições e os mesmos 8 fluxos; `docs/qa/rc1/browser-results.json` contém essa
+  execução mais recente (as 18 capturas de templates da execução completa permanecem).
+- Primeira execução de `test:routes` falhou 0/3 por concorrência com o servidor
+  de fixtures deste próprio QA (lock Next dev). Segunda execução isolada passou
+  2/3: Alpha herdava `LINKAPSI_VERIFIED_UPLOADS=true` do `.env.local` apesar de
+  testar gate desativado (403 em vez de 503 esperado). Fixture corrigida para
+  gates explícitos, origem local e token vazio, sem remover asserções.
+  Terceira execução sequencial: **3/3 aprovados**, zero falhas. Lint novamente
+  aprovado após correção da fixture. Servidores e Chrome deste QA encerrados.
+- Token atual não encontrado em arquivos versionados, patches de todo o histórico
+  Git ou `.next/static`; só `.env.example` é versionado. Esta busca específica
+  não certifica ausência de qualquer segredo desconhecido em todo o histórico.
+- Teste local adicional descartou assinatura com segredo de um único byte para
+  o token atual (256 candidatos, nenhum caractere/segredo impresso). Isso não
+  confirma que as tentativas posteriores usaram o segredo correto.
+
+Próxima ação manual exata: `node scripts/diagnose-asset-writer.mjs --verify-secret`
+no terminal local. Copiar Legacy JWT Secret do projeto para entrada oculta,
+nunca para chat/argumentos/env/repositório. Informar apenas os três booleanos
+de assinatura/tamanho/whitespace e estado da chave HS256 no painel. Script não
+gera tokens, não escreve arquivos e não usa rede sem `--probe`. A expiração
+não impede comparar a assinatura criptográfica local. Não repetir emissão
+antes desse resultado. Reiniciar Next depois de futura alteração autorizada da
+credencial; processo antigo pode manter configuração anterior.
+
+Arquivos desta etapa: writer, page-assets, diagnóstico local, testes de integração,
+matriz de browser com 390 px, isolamento de env em routes.test, `.env.example`,
+este status, verified-uploads e checklist de produção.
+Não houve push, commit, deploy, mudança de `.env.local`, RLS ou grants.
+
+## Fechamento deste bloco
+
+- **P0:** assinatura aceita pelo Storage ainda não resolvida; token expirado;
+  renovação automática de produção não implantada. Upload/publicação reais e
+  isolamento remoto A/B ainda não comprovados nesta execução.
+- **P1:** SMTP/cadastro/confirmação e recuperação reais, revisão visual humana,
+  acessibilidade completa e smoke test Vercel/Linux após autorização.
+- **P2:** estratégia operacional de objetos órfãos e observabilidade ampliada.
+- Classificação: **Em desenvolvimento**, com suíte local aprovada. Sem aprovação
+  para produção/homologação externa. Nenhum dado de paciente utilizado.
+- Retomar com os booleanos do diagnóstico oculto + estado da chave; distinguir
+  segredo incorreto de confiança/revogação da chave antes de emitir outro JWT.
+  Checklist agrupa configuração Vercel/Supabase, matriz real e rollback.
+
+---
+
+# Histórico: Release Candidate 01 — 14/12/2026
 
 Checkpoint local em `feat/alpha-mvp`, base `ba8d745`. Nenhum commit, push, deploy,
 SQL remoto ou alteração em `.env.local`. Alterações anteriores preservadas.

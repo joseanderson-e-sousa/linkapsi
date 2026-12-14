@@ -1,4 +1,38 @@
-# Atualização RC1 — 14/12/2026
+# Continuidade — 14/12/2026
+
+O upload agora usa `SUPABASE_SECRET_KEY` somente no módulo server-only
+`src/lib/server/asset-writer.ts`. A sessão do usuário continua obrigatória na
+rota, incluindo origem, autenticação, finalidade e proprietário; Sharp continua
+normalizando para WebP antes do Storage e a RPC de atestado continua obrigatória.
+O navegador mantém apenas a chave publicável e as policies existentes continuam
+bloqueando escrita direta. A migration pendente
+`supabase/pending/20261214000700_native_secret_upload.sql` revoga o papel JWT
+legado e concede o atestado somente a `service_role`; ela não foi executada
+remotamente. Configurar `SUPABASE_SECRET_KEY` no ambiente server-side e remover
+`LINKAPSI_ASSET_WRITER_TOKEN`; não registrar o valor nem incluí-lo no Git.
+
+# Diagnóstico RC1 atual — 14/12/2026
+
+001–006 executadas pelo responsável; não reaplicar. Configuração atual possui
+gate e token, diferentemente do histórico abaixo. Token HS256 expirado e probe
+real de Storage com HTTP 400 / signature. Causa criptográfica ainda pendente
+da comparação segura do segredo. `node scripts/diagnose-asset-writer.mjs
+--verify-secret` recebe segredo somente em terminal com entrada oculta. Não gera
+tokens nem grava segredos; `--probe` opcional faz somente leituras no Supabase.
+Não usar `auth.getUser()` como validador conclusivo do escritor sem usuário.
+
+Retorno do path restaurado após edição de diagnóstico ter removido esse retorno.
+Logs mantêm categorias fixas (signature/credential/authorization/storage/attestation),
+sem imprimir mensagens arbitrárias do provedor. SDK usa `accessToken`, com teste
+de transporte para Storage e RPC. Isso não corrige uma assinatura inválida.
+
+Procedimento de diagnóstico, renovação proposta e gates de produção:
+[rc1-production-checklist.md](rc1-production-checklist.md).
+Resultados atuais: [alpha-release-status.md](alpha-release-status.md).
+
+---
+
+# Histórico: Atualização RC1 — 14/12/2026
 
 Novos envios e bytes normalizados: **4 MiB**, abaixo do limite padrão de payload
 da hospedagem. Leitura/validação de objetos antigos mantém 5 MiB. A UI recebe a

@@ -262,3 +262,37 @@ test('signup uses the configured canonical callback without asserting email deli
     const result=await actions.signup({},f);assert.ok(result.success);assert.equal(args.options.emailRedirectTo,'https://app.test/auth/callback');
   }finally{if(previous===undefined)delete process.env.LINKAPSI_SITE_URL;else process.env.LINKAPSI_SITE_URL=previous;}
 });
+
+test('writer uses the native secret key through installed SDK to Storage and RPC', async () => {
+  const previous = process.env.SUPABASE_SECRET_KEY, originalFetch = global.fetch;
+  const secret = 'sb_secret_synthetic';
+  process.env.SUPABASE_SECRET_KEY = secret;
+  const calls=[];
+  global.fetch=async(url,options)=>{
+    const headers=new Headers(options.headers);
+    assert.equal(headers.get('apikey'),secret);
+    calls.push(String(url));return new Response('{}',{status:200,headers:{'content-type':'application/json'}});
+  };
+  try {
+    const writer=load('src/lib/server/asset-writer.ts',{'server-only':{},'@supabase/supabase-js':require('@supabase/supabase-js'),'../supabase/env':{getSupabaseEnv:()=>({url:'https://synthetic.supabase.co',publishableKey:'sb_publishable_synthetic'})}});
+    const client=writer.createAssetWriter();
+    await client.storage.from('page-assets').upload('synthetic.webp',new Uint8Array([1]),{upsert:false});
+    await client.rpc('attest_page_asset',{});
+    assert.equal(calls.length,2);assert.match(calls[0],/storage\/v1/);assert.match(calls[1],/rest\/v1\/rpc/);
+    for(const bad of ['', 'service-role', 'sb_publishable_wrong']) {
+      process.env.SUPABASE_SECRET_KEY=bad;assert.equal(writer.assetWriterConfigured(),false);
+    }
+  } finally {global.fetch=originalFetch;if(previous===undefined)delete process.env.SUPABASE_SECRET_KEY;else process.env.SUPABASE_SECRET_KEY=previous;}
+});
+
+test('offline credential diagnosis separates a wrong secret, expiry and malformed tokens',async()=>{
+  const {inspectToken,verifySecret,classify}=await import('../scripts/diagnose-asset-writer.mjs');
+  const encode=x=>Buffer.from(JSON.stringify(x)).toString('base64url');
+  const payload=`${encode({alg:'HS256'})}.${encode({role:'linkapsi_asset_writer',exp:100,nbf:10})}`;
+  const token=payload+'.'+require('node:crypto').createHmac('sha256','synthetic-secret').update(payload).digest('base64url');
+  assert.equal(verifySecret(token,'synthetic-secret'),true);assert.equal(verifySecret(token,'wrong-secret'),false);
+  assert.equal(inspectToken(token,99).expired,false);assert.equal(inspectToken(token,100).expired,true);
+  assert.equal(inspectToken(token,9).notBeforeValid,false);assert.equal(inspectToken('broken').structure,false);
+  assert.equal(classify('signature verification failed',400),'signature');assert.equal(classify('JWT expired',401),'temporal');
+  assert.equal(classify('permission denied',403),'authorization');
+});

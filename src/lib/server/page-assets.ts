@@ -8,12 +8,22 @@ export async function storeImage(client: SupabaseClient, owner: string, kind: As
   if (normalized.length > MAX_UPLOAD_BYTES) throw new Error('Imagem processada excede 4 MiB. Reduza as dimensões e tente novamente.');
   const path = assetPath(owner, kind, randomUUID(), "image/webp");
   const { error } = await client.storage.from(ASSET_BUCKET).upload(path, normalized, { contentType: "image/webp", upsert: false });
-  if (error) throw new Error("Não foi possível armazenar a imagem.");
+  if (error) {
+    console.error("[LINKAPSI STORAGE ERROR]", {
+      category: /signature/i.test(error.message) ? 'signature' : /jwt|token|expired/i.test(error.message) ? 'credential' : /permission|policy|unauthorized/i.test(error.message) ? 'authorization' : 'storage',
+    });
+    throw new Error("Não foi possível armazenar a imagem.");
+  }
   const { error: attestationError } = await client.rpc('attest_page_asset', {
     asset_path: path, asset_owner: owner, asset_kind: kind,
     digest: createHash('sha256').update(normalized).digest('hex'),
   });
-  if (attestationError) throw new Error('Não foi possível verificar a imagem. Tente novamente.');
+  if (attestationError) {
+    console.error("[LINKAPSI ATTESTATION ERROR]", {
+      category: attestationError.code === '42501' ? 'authorization' : 'attestation',
+    });
+    throw new Error('Não foi possível verificar a imagem. Tente novamente.');
+  }
   return path;
 }
 

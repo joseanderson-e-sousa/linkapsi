@@ -32,7 +32,10 @@ for (const mode of ['legacy', 'snapshots', 'alpha']) test(`routes with local Sup
   // dev recompiles with these local env values; production NEXT_PUBLIC_* values
   // are embedded at build time and cannot safely be replaced by next start env.
   const child = spawn(process.execPath, ['node_modules/next/dist/bin/next','dev','--hostname','127.0.0.1','--port',String(port)], {
-    env: { ...process.env, LINKAPSI_PUBLICATION_MODE: mode === 'legacy' ? 'legacy' : 'snapshots', LINKAPSI_ALPHA_EDITOR: mode === 'alpha' ? 'true' : 'false', LINKAPSI_MUTATIONS_PAUSED: 'false', NEXT_PUBLIC_SUPABASE_URL:`http://127.0.0.1:${stub.address().port}`,
+    env: { ...process.env, LINKAPSI_PUBLICATION_MODE: mode === 'legacy' ? 'legacy' : 'snapshots', LINKAPSI_ALPHA_EDITOR: mode === 'alpha' ? 'true' : 'false', LINKAPSI_MUTATIONS_PAUSED: 'false',
+      // This suite tests the disabled upload gate. Never inherit real local secrets/gates.
+      LINKAPSI_VERIFIED_UPLOADS: 'false', LINKAPSI_ASSET_WRITER_TOKEN: '', LINKAPSI_EXTENDED_APPEARANCE: 'false', LINKAPSI_SITE_URL: `http://127.0.0.1:${port}`,
+      NEXT_PUBLIC_SUPABASE_URL:`http://127.0.0.1:${stub.address().port}`,
       NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY:'local-test-publishable-key', NEXT_TELEMETRY_DISABLED:'1' },
     stdio:['ignore','pipe','pipe'], windowsHide:true,
   });
