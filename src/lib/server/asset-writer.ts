@@ -12,3 +12,8 @@ export function createAssetWriter() {
   if (claims.role !== 'linkapsi_asset_writer' || !Number.isFinite(claims.exp) || claims.exp * 1000 <= Date.now()) throw new Error('Credencial de upload inválida.');
   return createClient(url, publishableKey, { auth: { persistSession: false, autoRefreshToken: false }, global: { headers: { Authorization: `Bearer ${token}` } } });
 }
+
+// Configuration check only: real gateway permissions still require staging QA.
+export function assetWriterConfigured() {
+  try { createAssetWriter(); return true; } catch { return false; }
+}

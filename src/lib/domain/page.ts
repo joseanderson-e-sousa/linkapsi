@@ -1,12 +1,13 @@
 import { validateProfile, type ProfileValues } from "../../app/dashboard/profile-data";
+import { validTheme, iconIds, type IconId, type ExtraColors } from './appearance';
 import { ownsAsset } from "./assets";
 
 export type Template = "elegance" | "minimal" | "essence";
-export type Theme = { primary: string; background: string; font: "sans" | "serif"; cards: "rounded" | "square" };
+export type Theme = ExtraColors & { primary: string; background: string; font: "sans" | "serif"; cards: "rounded" | "square" };
 export const defaultTheme: Theme = { primary: "#6B4A35", background: "#FCFAF7", font: "sans", cards: "rounded" };
 export type DraftBlock = {
   id: string; profile_id: string; title: string; url: string; type: string | null;
-  position: number; is_active: boolean; icon: "none" | "link" | "phone" | "instagram";
+  position: number; is_active: boolean; icon: IconId;
 };
 export type DraftPage = {
   id: string; user_id: string; values: ProfileValues; template: Template; theme: Theme;
@@ -37,9 +38,7 @@ export function validateDraftPage(page: DraftPage, authenticatedUserId: string):
     if (path !== null && !ownsAsset(path, authenticatedUserId)) errors.push("Imagem de outro proprietário ou caminho inválido.");
   }
   if (!["elegance", "minimal", "essence"].includes(page.template)) errors.push("Template inválido.");
-  if (!/^#[0-9a-f]{6}$/i.test(page.theme.primary) || !/^#[0-9a-f]{6}$/i.test(page.theme.background) ||
-      !["sans", "serif"].includes(page.theme.font) || !["rounded", "square"].includes(page.theme.cards) ||
-      Object.keys(page.theme).length !== 4) errors.push("Tema inválido.");
+  if (!validTheme(page.theme)) errors.push("Tema inválido.");
   if (page.blocks.length > 50) errors.push("Limite de 50 blocos.");
   if (new Set(page.blocks.map((block) => block.id)).size !== page.blocks.length) errors.push("Blocos duplicados.");
   for (const block of page.blocks) {
@@ -47,7 +46,7 @@ export function validateDraftPage(page: DraftPage, authenticatedUserId: string):
     if (!block.title.trim() || Array.from(block.title).length > 120 || !isWebUrl(block.url) ||
         !Number.isInteger(block.position) || block.position < 0 || block.position > 1000 ||
         (block.type !== null && !["link", "card"].includes(block.type)) ||
-        !["none", "link", "phone", "instagram"].includes(block.icon)) errors.push("Bloco inválido.");
+        !iconIds.includes(block.icon)) errors.push("Bloco inválido.");
   }
   return errors;
 }

@@ -1,3 +1,16 @@
+# Atualização RC1 — 14/12/2026
+
+Novos envios e bytes normalizados: **4 MiB**, abaixo do limite padrão de payload
+da hospedagem. Leitura/validação de objetos antigos mantém 5 MiB. A UI recebe a
+disponibilidade do servidor e seleciona a referência somente após atestado e
+decodificação da entrega privada no navegador. Falha preserva a seleção anterior.
+Não muda publicação até publicar explicitamente. Neste checkout, gate de uploads
+e token restrito estavam ausentes; 005 remota não verificada. Procedimento atual:
+[alpha-release-status.md](alpha-release-status.md). O histórico abaixo descreve
+o fluxo original com teto de 5 MiB.
+
+---
+
 # Upload verificado — sprint corretiva, 11/12/2026
 
 Implementação local; nenhuma alteração remota executada. Depende dos gates

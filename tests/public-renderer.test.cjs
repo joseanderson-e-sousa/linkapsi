@@ -41,3 +41,12 @@ test('approved template text/surface and action palettes meet AA; extreme custom
  for(const preset of Object.values(templatePresets)){assert.ok(ratio(preset.text,preset.theme.background)>=4.5);assert.ok(ratio(preset.text,preset.surface)>=4.5);assert.ok(ratio(contrastText(preset.theme.primary),preset.theme.primary)>=4.5);}
  for(const color of ['#000000','#ffffff','#ff0000','#00ff00','#0000ff','#777777','#ffff00'])assert.ok(ratio(contrastText(color),color)>=4.5);
 });
+
+test('explicit colors and icons render identically for draft and public; accent text retains contrast',()=>{
+ const data=snapshot('elegance');data.theme={...data.theme,primary:data.theme.background,button:'#123456',buttonText:'#ffffff',heading:'#222222',text:'#111111'};
+ data.blocks=[{id:'x',title:'Contato',url:'https://example.com',icon:'phone'}];
+ const html=renderToStaticMarkup(React.createElement(PublicPage,{snapshot:data}));
+ assert.equal(html,renderToStaticMarkup(React.createElement(PublicPage,{snapshot:data,draft:true})));
+ assert.match(html,/--page-button:#123456/);assert.match(html,/--page-heading:#222222/);assert.match(html,/--page-accent-text:#111111/);assert.match(html,/lucide-phone/);
+ assert.doesNotMatch(html,/\/demo\//);
+});

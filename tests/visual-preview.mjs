@@ -28,6 +28,9 @@ const stub=createServer(async(req,res)=>{
  if(url.pathname.startsWith('/storage/v1/object/')){
   const path=decodeURIComponent(url.pathname.replace(/^\/storage\/v1\/object\/(authenticated\/|public\/)?page-assets\//,''));
   if(req.method==='POST'){let chunks=[];for await(const c of req)chunks.push(c);if(objects.has(path)){res.statusCode=409;return res.end('{}');}objects.set(path,Buffer.concat(chunks));return res.end(JSON.stringify({Key:'page-assets/'+path}));}
+  const auth=req.headers.authorization ?? '';
+  let reader;try{reader=JSON.parse(Buffer.from(auth.split('.')[1],'base64url').toString()).sub;}catch{}
+  if(reader!==user.id && (!published || ![published.snapshot.photo_path,published.snapshot.logo_path].includes(path))){res.statusCode=403;return res.end('{}');}
   const bytes=objects.get(path);if(!bytes){res.statusCode=404;return res.end('{}');}res.setHeader('Content-Type','image/webp');return res.end(bytes);
  }
  if(url.pathname==='/rest/v1/rpc/attest_page_asset')return res.end('null');
@@ -35,7 +38,7 @@ const stub=createServer(async(req,res)=>{
   profile=structuredClone(initial);blocks=structuredClone(baseBlocks);const scenario=url.searchParams.get('scenario');
   if(presets[scenario]){profile.template=scenario;profile.theme=presets[scenario];}
   if(scenario==='long'){profile.professional_name='Nome profissional muito extenso para verificar quebra de linha e leitura confortável';profile.bio='Texto longo de demonstração. '.repeat(90);blocks=Array.from({length:20},(_,i)=>({...baseBlocks[0],id:`${i+1}`.padStart(8,'0')+'-3333-4333-8333-333333333333',title:'Título de bloco longo para testar a apresentação e a quebra de linha '+i}));}
-  if(scenario==='empty'){profile.bio='';profile.positioning='';profile.approach='';profile.service_modes=[];profile.areas_of_practice=[];profile.audience=[];profile.city='';profile.primary_cta_url='';blocks=[];}
+  if(scenario==='empty'){profile.photo_path=null;profile.logo_path=null;profile.bio='';profile.positioning='';profile.approach='';profile.service_modes=[];profile.areas_of_practice=[];profile.audience=[];profile.city='';profile.primary_cta_url='';blocks=[];}
   published={slug:profile.slug,snapshot:makeSnapshot()};if(scenario==='new'){profile=null;blocks=[];published=null;}
   return res.end(JSON.stringify({ok:true}));
  }
@@ -66,6 +69,6 @@ const stub=createServer(async(req,res)=>{
  res.statusCode=400;res.end(JSON.stringify({message:'Unknown local fixture operation'}));
 });
 stub.listen(3101,'127.0.0.1');
-const child=spawn(process.execPath,['node_modules/next/dist/bin/next','dev','--hostname','127.0.0.1','--port','3100'],{env:{...process.env,NEXT_PUBLIC_SUPABASE_URL:'http://127.0.0.1:3101',NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY:'local-visual-fixture',LINKAPSI_SITE_URL:'http://127.0.0.1:3100',LINKAPSI_PUBLICATION_MODE:mode==='legacy'?'legacy':'snapshots',LINKAPSI_ALPHA_EDITOR:mode==='alpha'?'true':'false',LINKAPSI_VERIFIED_UPLOADS:'true',LINKAPSI_ASSET_WRITER_TOKEN:`${encode({alg:'HS256'})}.${encode({role:'linkapsi_asset_writer',exp:expires})}.local-fixture`,LINKAPSI_MUTATIONS_PAUSED:'false',NEXT_TELEMETRY_DISABLED:'1'},stdio:'inherit',windowsHide:true});
+const child=spawn(process.execPath,['node_modules/next/dist/bin/next','dev','--hostname','127.0.0.1','--port','3100'],{env:{...process.env,NEXT_PUBLIC_SUPABASE_URL:'http://127.0.0.1:3101',NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY:'local-visual-fixture',LINKAPSI_SITE_URL:'http://127.0.0.1:3100',LINKAPSI_PUBLICATION_MODE:mode==='legacy'?'legacy':'snapshots',LINKAPSI_ALPHA_EDITOR:mode==='alpha'?'true':'false',LINKAPSI_EXTENDED_APPEARANCE:'true',LINKAPSI_VERIFIED_UPLOADS:'true',LINKAPSI_ASSET_WRITER_TOKEN:`${encode({alg:'HS256'})}.${encode({role:'linkapsi_asset_writer',exp:expires})}.local-fixture`,LINKAPSI_MUTATIONS_PAUSED:'false',NEXT_TELEMETRY_DISABLED:'1'},stdio:'inherit',windowsHide:true});
 function stop(){child.kill();stub.close();}process.on('SIGINT',stop);process.on('SIGTERM',stop);child.on('exit',()=>stub.close());
 console.log(`Local fixture (${mode}): http://127.0.0.1:3100 | session http://127.0.0.1:3101/preview-session`);

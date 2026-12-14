@@ -158,15 +158,16 @@ test("public URL configuration uses only a safe origin and never invents a domai
 });
 
 const domainAssets = load('src/lib/domain/assets.ts', {});
-const pageDomain = load('src/lib/domain/page.ts', { '../../app/dashboard/profile-data': profileData, './assets': domainAssets });
-const editorDomain = load('src/lib/domain/editor.ts', { './page': pageDomain, '../../app/dashboard/profile-data': profileData });
+const appearance = load('src/lib/domain/appearance.ts', {});
+const pageDomain = load('src/lib/domain/page.ts', { '../../app/dashboard/profile-data': profileData, './assets': domainAssets, './appearance': appearance });
+const editorDomain = load('src/lib/domain/editor.ts', { './page': pageDomain, './appearance': appearance, '../../app/dashboard/profile-data': profileData });
 function editorSetup({ enabled=true, user={id:'owner'}, saveError=null, publishError=null } = {}) {
   const calls=[];
   const client={auth:{getUser:async()=>({data:{user}})},from:()=>({select:()=>({eq:()=>({single:async()=>({data:{id:'profile'}})})})}),
     rpc:async(name,args)=>{calls.push([name,args]); return name==='save_alpha_draft' ? {data:3,error:saveError} : {error:publishError};}};
   const actions=load('src/app/dashboard/editor-actions.ts',{
     'next/cache':{revalidatePath:()=>{}},'@/lib/supabase/server':{createClient:async()=>client},
-    '@/lib/release':{alphaEditorEnabled:()=>enabled,mutationsPaused:()=>false},
+    '@/lib/release':{alphaEditorEnabled:()=>enabled,appearanceEnabled:()=>true,mutationsPaused:()=>false},
     '@/lib/domain/editor':editorDomain,'./profile-data':profileData,
   });
   const f=new FormData();
@@ -204,22 +205,60 @@ test('upload stays disabled even for direct same-origin requests',async()=>{
 });
 
 test('enabled upload authenticates, checks CSRF, bounds streaming body and never updates draft implicitly',async()=>{
-  let user={id:'11111111-1111-4111-8111-111111111111'}, stored=0;
+  let user={id:'11111111-1111-4111-8111-111111111111'}, stored=0, configured=true;
   const route=load('src/app/api/assets/route.ts',{
     '@/lib/supabase/public':{},
     '@/lib/supabase/server':{createClient:async()=>({auth:{getUser:async()=>({data:{user}})}})},
     '@/lib/release':{uploadsEnabled:()=>true,snapshotsEnabled:()=>true,mutationsPaused:()=>false},
     '@/lib/domain/assets':domainAssets,'@/lib/domain/prepare-image':{},
-    '@/lib/server/asset-writer':{createAssetWriter:()=>({})},
+    '@/lib/server/asset-writer':{createAssetWriter:()=>({}),assetWriterConfigured:()=>configured},
     '@/lib/server/page-assets':{storeImage:async()=>{stored++;return 'verified-path';}},
   });
   const request=(origin='https://app.test',body='bytes',kind='photo')=>new Request('https://app.test/api/assets?kind='+kind,{method:'POST',headers:{Origin:origin,'Content-Type':'image/png'},body});
   assert.equal((await route.POST(request('https://other.test'))).status,403);
   user=null;assert.equal((await route.POST(request())).status,401);
   user={id:'11111111-1111-4111-8111-111111111111'};
+  configured=false;assert.equal((await route.POST(request())).status,503);configured=true;
   assert.equal((await route.POST(request('https://app.test','x','invalid'))).status,400);
-  assert.equal((await route.POST(request('https://app.test',new Uint8Array(5242881)))).status,413);
+  assert.equal((await route.POST(request('https://app.test',new Uint8Array(domainAssets.MAX_UPLOAD_BYTES+1)))).status,413);
   assert.equal(stored,0);
   const response=await route.POST(request());assert.equal(response.status,200);assert.equal(stored,1);
   assert.deepEqual(await response.json(),{path:'verified-path'});
+});
+
+test('verified storage returns a reference only after binary normalization and attestation',async()=>{
+  const sharp=require('sharp');const bytes=await sharp({create:{width:10,height:10,channels:4,background:'#00000000'}}).png().toBuffer();
+  const image=load('src/lib/domain/prepare-image.ts',{sharp,'./assets':domainAssets});
+  const {storeImage}=load('src/lib/server/page-assets.ts',{'node:crypto':require('node:crypto'),'../domain/assets':domainAssets,'../domain/prepare-image':image});
+  let attestError=null,uploaded;
+  const client={storage:{from:()=>({upload:async(path,data,options)=>{uploaded={path,data,options};return {error:null};}})},rpc:async(name,args)=>{
+    assert.equal(name,'attest_page_asset');assert.equal(args.asset_path,uploaded.path);assert.equal(args.digest,require('node:crypto').createHash('sha256').update(uploaded.data).digest('hex'));return {error:attestError};
+  }};
+  const owner='11111111-1111-4111-8111-111111111111';
+  const path=await storeImage(client,owner,'logo',bytes,'image/png');assert.equal(path,uploaded.path);assert.equal(uploaded.options.upsert,false);
+  assert.equal((await sharp(uploaded.data).metadata()).hasAlpha,true);
+  attestError={code:'42501'};await assert.rejects(()=>storeImage(client,owner,'logo',bytes,'image/png'),/verificar/);
+  assert.notEqual(uploaded.path,path);
+});
+
+test('draft image delivery refuses a foreign owner and an absent session before Storage access',async()=>{
+  const owner='11111111-1111-4111-8111-111111111111';let user=null,downloads=0;
+  const client={auth:{getUser:async()=>({data:{user}})},storage:{from:()=>({download:async()=>{downloads++;return {};}})}};
+  const route=load('src/app/api/assets/route.ts',{
+    '@/lib/supabase/public':{createPublicClient:()=>client},'@/lib/supabase/server':{createClient:async()=>client},
+    '@/lib/release':{snapshotsEnabled:()=>true},'@/lib/domain/assets':domainAssets,'@/lib/domain/prepare-image':{},'@/lib/server/page-assets':{},'@/lib/server/asset-writer':{},
+  });
+  const req=new Request(`https://app.test/api/assets?draft=true&path=${owner}/photo/${owner}.webp`);
+  assert.equal((await route.GET(req)).status,404);user={id:'22222222-2222-4222-8222-222222222222'};
+  assert.equal((await route.GET(req)).status,404);assert.equal(downloads,0);
+});
+
+test('signup uses the configured canonical callback without asserting email delivery',async()=>{
+  const previous=process.env.LINKAPSI_SITE_URL;process.env.LINKAPSI_SITE_URL='https://app.test';
+  try {
+    let args;
+    const actions=load('src/app/auth/actions.ts',{'next/headers':{},'next/navigation':{},'next/cache':{},'@/lib/supabase/server':{createClient:async()=>({auth:{signUp:async input=>{args=input;return {data:{session:null},error:null};}}})}});
+    const f=new FormData();f.set('email','synthetic@example.invalid');f.set('password','local-test-password');f.set('confirmPassword','local-test-password');
+    const result=await actions.signup({},f);assert.ok(result.success);assert.equal(args.options.emailRedirectTo,'https://app.test/auth/callback');
+  }finally{if(previous===undefined)delete process.env.LINKAPSI_SITE_URL;else process.env.LINKAPSI_SITE_URL=previous;}
 });

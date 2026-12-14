@@ -12,7 +12,7 @@ import { templatePresets } from '@/lib/template-presets';
 import { Editor } from './editor';
 import { LogoutButton } from './logout-button';
 
-export function DashboardExperience({ initial, revision, isNew, publishedSlug, publicOrigin, email }: { initial: EditorData; revision: number; isNew: boolean; publishedSlug: string | null; publicOrigin: string | null; email: string }) {
+export function DashboardExperience({ initial, revision, isNew, publishedSlug, publicOrigin, email, uploadsAvailable, extendedAppearance }: { initial: EditorData; revision: number; isNew: boolean; publishedSlug: string | null; publicOrigin: string | null; email: string; uploadsAvailable: boolean; extendedAppearance: boolean }) {
   const [screen,setScreen] = useState<'home'|'editor'|'account'>('home');
   const [editorOpened,setEditorOpened] = useState(false);
   const navigate = (next: typeof screen) => { if(next==='editor')setEditorOpened(true); setScreen(next); };
@@ -25,7 +25,7 @@ export function DashboardExperience({ initial, revision, isNew, publishedSlug, p
           <p className="mt-5 text-sm text-text-secondary">Você tem uma página por conta. Salvar um rascunho preserva sua publicação.</p>
         </section>
         <section hidden={screen!=='account'} className="dashboard-content"><h1 className="text-lk-h1">Configurações da conta</h1><p className="mt-3 mb-8 text-text-secondary">Seus dados de acesso e segurança.</p><div className="account-grid"><Card><h2 className="text-lk-h2">Perfil da conta</h2><dl className="mt-6 grid gap-5"><div><dt className="mb-2 text-sm text-text-secondary">E-mail de acesso</dt><dd className="break-all font-medium">{email}</dd></div>{initial.values.professional_name && <div><dt className="mb-2 text-sm text-text-secondary">Nome profissional</dt><dd>{initial.values.professional_name}</dd></div>}</dl><Button className="mt-6" variant="outline" onClick={()=>navigate('editor')}>Editar perfil profissional</Button></Card><Card><ShieldCheck className="mb-4 text-primary" size={28}/><h2 className="text-lk-h2">Segurança</h2><p className="my-4 text-sm leading-6 text-text-secondary">Atualize sua senha para manter o acesso à conta seguro.</p><ButtonLink href="/redefinir-senha" variant="outline">Alterar senha</ButtonLink><div className="mt-6 border-t border-border pt-5"><LogoutButton/></div></Card></div><Link href="/dashboard" className="lk-link mt-6 inline-block">Recarregar dados da conta</Link></section>
-        {editorOpened && <div hidden={screen!=='editor'}><Editor initial={initial} revision={revision} isNew={isNew} publishedSlug={publishedSlug} publicOrigin={publicOrigin} onBack={()=>navigate('home')}/></div>}
+        {editorOpened && <div hidden={screen!=='editor'}><Editor uploadsAvailable={uploadsAvailable} extendedAppearance={extendedAppearance} initial={initial} revision={revision} isNew={isNew} publishedSlug={publishedSlug} publicOrigin={publicOrigin} onBack={()=>navigate('home')}/></div>}
       </main>
     </div>
   </div>;

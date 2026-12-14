@@ -3,7 +3,8 @@ import { Card, Alert, Badge } from "@/components/ui/feedback";
 import { publicSiteOrigin } from "@/lib/site-url";
 import { brandMetadata } from "@/lib/brand-metadata";
 export const metadata = { ...brandMetadata, title: "Minha página | Linkapsi", robots: { index: false, follow: false } };
-import { snapshotsEnabled, alphaEditorEnabled } from "@/lib/release";
+import { snapshotsEnabled, alphaEditorEnabled, uploadsEnabled, appearanceEnabled, mutationsPaused } from "@/lib/release";
+import { assetWriterConfigured } from '@/lib/server/asset-writer';
 import { DashboardExperience } from './experience';
 import { editorDefaults, type EditorData } from '@/lib/domain/editor';
 import { templatePresets } from '@/lib/template-presets';
@@ -48,7 +49,7 @@ export default async function Dashboard() {
   }
 
   if (alphaEditorEnabled() && !profileError && !publicationError && !blocksError) {
-    return <DashboardExperience initial={initial} revision={profile?.editor_revision ?? 0} isNew={!profile} publishedSlug={publishedSlug} publicOrigin={publicSiteOrigin()} email={user.email ?? ''}/>;
+    return <DashboardExperience uploadsAvailable={uploadsEnabled() && !mutationsPaused() && assetWriterConfigured()} extendedAppearance={appearanceEnabled()} initial={initial} revision={profile?.editor_revision ?? 0} isNew={!profile} publishedSlug={publishedSlug} publicOrigin={publicSiteOrigin()} email={user.email ?? ''}/>;
   }
 
   return (

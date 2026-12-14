@@ -7,7 +7,7 @@ import { createRequire } from 'node:module';
 const require=createRequire(import.meta.url);
 const WebSocket=require('next/dist/compiled/ws');
 const delay = ms=>new Promise(r=>setTimeout(r,ms));
-const output=resolve('docs/qa/product-experience');await mkdir(output,{recursive:true});
+const output=resolve((process.argv.includes('--functional-only') || process.argv.includes('--layout-only'))?'docs/qa/rc1/regression':'docs/qa/product-experience');await mkdir(output,{recursive:true});
 const profile=resolve('tmp/chrome-product-qa-'+Date.now());await mkdir(profile,{recursive:true});
 const chrome=spawn(process.env.CHROME_PATH || 'C:/Program Files/Google/Chrome/Application/chrome.exe',['--headless=new','--disable-gpu','--disable-background-networking','--no-first-run','--no-default-browser-check','--remote-debugging-port=0',`--user-data-dir=${profile}`,'about:blank'],{stdio:['ignore','ignore','pipe'],windowsHide:true});
 chrome.stderr.on('data',d=>console.log(String(d)));chrome.on('exit',code=>console.log('Chrome exit',code));
@@ -25,11 +25,15 @@ async function click(text){const found=await evaluate(`(()=>{const e=[...documen
 async function field(selector,value){await evaluate(`(()=>{const e=document.querySelector(${JSON.stringify(selector)});if(!e)throw Error('Missing field');const p=e.tagName==='TEXTAREA'?HTMLTextAreaElement.prototype:HTMLInputElement.prototype;Object.getOwnPropertyDescriptor(p,'value').set.call(e,${JSON.stringify(value)});e.dispatchEvent(new Event('input',{bubbles:true}));e.dispatchEvent(new Event('change',{bubbles:true}));})()`);await delay(100);}
 async function viewport(width){await send('Emulation.setDeviceMetricsOverride',{width,height:1000,deviceScaleFactor:1,mobile:false});await delay(150);}
 const results=[];
-async function capture(name,width){await viewport(width);await delay(250);if(await textIncludes('An unexpected Turbopack error'))throw Error('Turbopack failure');await evaluate(`document.querySelectorAll('nextjs-portal').forEach(e=>e.style.display='none')`);const metrics=await evaluate(`({width:innerWidth,scrollWidth:document.documentElement.scrollWidth,height:document.documentElement.scrollHeight,unlabeled:[...document.querySelectorAll('input:not([type=hidden]),textarea,select')].filter(e=>e.getClientRects().length&&!e.labels?.length&&!e.getAttribute('aria-label')).length})`);results.push({name,width,...metrics});if(metrics.scrollWidth>width)console.log('OVERFLOW',name,width,metrics.scrollWidth);const shot=await send('Page.captureScreenshot',{format:'png',captureBeyondViewport:true,clip:{x:0,y:0,width,height:Math.min(metrics.height,18000),scale:1}});await writeFile(`${output}/${name}-${width}.png`,Buffer.from(shot.data,'base64'));}
+async function capture(name,width){await viewport(width);await delay(250);if(await textIncludes('An unexpected Turbopack error'))throw Error('Turbopack failure');await evaluate(`document.querySelectorAll('nextjs-portal').forEach(e=>e.style.display='none')`);const metrics=await evaluate(`({width:innerWidth,scrollWidth:document.documentElement.scrollWidth,height:document.documentElement.scrollHeight,unlabeled:[...document.querySelectorAll('input:not([type=hidden]),textarea,select')].filter(e=>e.getClientRects().length&&!e.labels?.length&&!e.getAttribute('aria-label')).length})`);results.push({name,width,...metrics});if(metrics.scrollWidth>width)console.log('OVERFLOW',name,width,metrics.scrollWidth);if(process.argv.includes('--functional-only'))return;const shot=await send('Page.captureScreenshot',{format:'png',captureBeyondViewport:true,clip:{x:0,y:0,width,height:Math.min(metrics.height,18000),scale:1}});await writeFile(`${output}/${name}-${width}.png`,Buffer.from(shot.data,'base64'));}
 async function textIncludes(text){return evaluate(`document.body.innerText.includes(${JSON.stringify(text)})`);}
 async function waitText(text){for(let i=0;i<80;i++){if(await textIncludes(text))return;await delay(150);}throw new Error('Missing result: '+text);}
 await send('Page.enable');await send('Runtime.enable');
 try {
+ if(process.argv.includes('--layout-only')) {
+ await navigate('http://127.0.0.1:3100/');await viewport(1440);await evaluate(`document.body.style.zoom='2'`);await capture('landing-zoom-200',1440);
+ console.log(await evaluate(`JSON.stringify([...document.querySelectorAll('body *')].filter(e=>e.getBoundingClientRect().right>innerWidth && e.getBoundingClientRect().width>0).map(e=>({tag:e.tagName,cls:e.className,right:e.getBoundingClientRect().right,width:e.getBoundingClientRect().width})).slice(0,25))`));
+ } else {
  const widths=[320,375,768,1024,1440];
  await fetch('http://127.0.0.1:3101/fixture?scenario=minimal');
  for(const template of ['elegance','minimal','essence']){await navigate(`http://127.0.0.1:3100/p/${template}`);for(const width of widths)await capture(template,width);}
@@ -68,6 +72,8 @@ try {
  await send('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'reduce'}]});await navigate('http://127.0.0.1:3100/');await viewport(1440);await evaluate(`document.body.style.zoom='2'`);await capture('landing-zoom-200',1440);await evaluate(`document.body.style.zoom='1'`);
  await send('Input.dispatchKeyEvent',{type:'keyDown',key:'Tab',code:'Tab',windowsVirtualKeyCode:9});await send('Input.dispatchKeyEvent',{type:'keyUp',key:'Tab',code:'Tab',windowsVirtualKeyCode:9});
  const focus=await evaluate(`({tag:document.activeElement.tagName,outline:getComputedStyle(document.activeElement).outlineStyle})`);if(focus.tag==='BODY'||focus.outline==='none')throw Error('Keyboard focus not visible');results.push({test:'keyboard focus and reduced-motion/200% zoom layout',passed:true});
- await writeFile(`${output}/browser-results.json`,JSON.stringify(results,null,2));console.log(JSON.stringify({captures:results.filter(r=>r.name).length,overflow:results.filter(r=>r.scrollWidth>r.width),unlabeled:results.filter(r=>r.unlabeled>0),functional:results.filter(r=>r.test)},null,2));
+ }
+ await writeFile(`${output}/${process.argv.includes('--layout-only')?'layout-results':'browser-results'}.json`,JSON.stringify(results,null,2));console.log(JSON.stringify({captures:results.filter(r=>r.name).length,overflow:results.filter(r=>r.scrollWidth>r.width),unlabeled:results.filter(r=>r.unlabeled>0),functional:results.filter(r=>r.test)},null,2));
 } catch(error) { console.error(await evaluate('document.body.innerText')); await capture('qa-failure',375); throw error; }
-finally { await writeFile(`${output}/browser-results.json`,JSON.stringify(results,null,2));ws.close();chrome.kill(); }
+finally {
+ await writeFile(`${output}/${process.argv.includes('--layout-only')?'layout-results':'browser-results'}.json`,JSON.stringify(results,null,2));ws.close();chrome.kill(); }

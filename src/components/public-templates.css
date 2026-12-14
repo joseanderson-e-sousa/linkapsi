@@ -65,7 +65,7 @@
 .professional-minimal .professional-stage { padding:48px 24px 88px; }
 .professional-minimal .professional-portrait { width:176px; height:176px; box-shadow:0 3px 5px #68264f12; }
 .professional-minimal .professional-portrait img { object-position:50% 28%; }
-.professional-minimal .professional-portrait img { transform:scale(1.45); transform-origin:50% 30%; }
+.professional-minimal .professional-portrait img { object-position:center; }
 .professional-minimal .professional-positioning { color:var(--page-text); margin:22px auto 0; max-width:600px; }
 .professional-minimal .professional-links { margin-top:28px; gap:14px; }
 .professional-minimal .professional-links a { padding:16px 24px; min-height:60px; }
@@ -79,7 +79,7 @@
 .professional-elegance .professional-content::before { top:-42px; height:70px; border-radius:48% 52% 0 0 / 90% 90% 0 0; }
 .professional-elegance .professional-credentials { display:flex; justify-content:center; align-items:center; gap:14px; font-size:12px; letter-spacing:.12em; }
 .professional-elegance .professional-credentials::before,.professional-elegance .professional-credentials::after { content:''; width:48px; height:1px; background:var(--page-detail); }
-.professional-elegance .professional-positioning { color:var(--page-primary); font-size:26px; line-height:1.1; margin:28px 24px 0; }
+.professional-elegance .professional-positioning { color:var(--page-accent-text,var(--page-primary)); font-size:26px; line-height:1.1; margin:28px 24px 0; }
 .professional-elegance .professional-links { gap:10px; margin-top:24px; }
 .professional-elegance .professional-links a { min-height:52px; padding:12px 20px; }
 .professional-editorial-details { padding:0 4px; }
@@ -128,3 +128,12 @@
  .professional-essence .professional-links { gap:18px; }
  .professional-essence .professional-links a { min-height:136px; padding:22px 24px; font-size:21px; line-height:1.2; }
 }
+
+/* RC1: explicit overrides keep template defaults intact. */
+.professional-custom-heading h1,.professional-custom-heading h2,.professional-custom-heading h3 { color:var(--page-heading); }
+.professional-custom-text .professional-positioning { color:var(--page-text); }
+.professional-custom-text .professional-links a:not(.professional-cta) { background:var(--page-bg); color:var(--page-text); }
+.professional-page.professional-custom-buttons .professional-links a { background:var(--page-button,var(--page-primary)); color:var(--page-button-text,var(--page-on-primary)); border-color:var(--page-button,var(--page-primary)); }
+.professional-layout > *, .professional-hero > * { min-width:0; }
+
+.professional-image-retry { position:relative; z-index:1; max-width:100%; padding:8px; font:400 12px/1.4 var(--font-inter),Arial,sans-serif; background:var(--page-bg); color:var(--page-text); cursor:pointer; }

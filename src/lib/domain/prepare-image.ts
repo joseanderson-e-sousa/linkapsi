@@ -18,7 +18,7 @@ export async function prepareImage(bytes: Uint8Array, mime: string, crop?: Image
     if (![crop.left,crop.top,crop.width,crop.height].every(Number.isFinite) || crop.left < 0 || crop.top < 0 || crop.width <= 0 || crop.height <= 0 || crop.left + crop.width > 1.000001 || crop.top + crop.height > 1.000001) throw new Error('Recorte inválido.');
     const oriented = await pipeline.toBuffer({ resolveWithObject: true });
     const w = oriented.info.width, h = oriented.info.height;
-    const left = Math.floor(crop.left * w), top = Math.floor(crop.top * h);
+    const left = Math.min(w - 1, Math.floor(crop.left * w)), top = Math.min(h - 1, Math.floor(crop.top * h));
     pipeline = sharp(oriented.data).extract({ left, top, width: Math.min(w-left,Math.max(1,Math.round(crop.width*w))), height: Math.min(h-top,Math.max(1,Math.round(crop.height*h))) });
   }
   const result = await pipeline.webp({ quality: 85 }).toBuffer();

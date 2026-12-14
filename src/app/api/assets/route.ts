@@ -1,10 +1,10 @@
 import { createPublicClient } from "@/lib/supabase/public";
 import { createClient } from "@/lib/supabase/server";
 import { mutationsPaused, snapshotsEnabled, uploadsEnabled } from "@/lib/release";
-import { ASSET_BUCKET, MAX_ASSET_BYTES, ownsAsset } from "@/lib/domain/assets";
+import { ASSET_BUCKET, MAX_ASSET_BYTES, MAX_UPLOAD_BYTES, ownsAsset } from "@/lib/domain/assets";
 import { prepareImage } from "@/lib/domain/prepare-image";
 import { storeImage } from "@/lib/server/page-assets";
-import { createAssetWriter } from '@/lib/server/asset-writer';
+import { createAssetWriter, assetWriterConfigured } from '@/lib/server/asset-writer';
 
 export const runtime = "nodejs";
 const headers = { "Cache-Control": "private, no-store", "X-Content-Type-Options": "nosniff" };
@@ -41,6 +41,7 @@ export async function POST(request: Request) {
     const client = await createClient();
     const { data: { user }, error } = await client.auth.getUser();
     if (error || !user) return fail(401);
+    if (!assetWriterConfigured()) return fail(503);
     const kind = new URL(request.url).searchParams.get("kind");
     if (kind !== "photo" && kind !== "logo") return fail(400);
     // Raw binary body; bounded streaming also handles absent/false Content-Length.
@@ -52,12 +53,19 @@ export async function POST(request: Request) {
       const { value, done } = await reader.read();
       if (done) break;
       size += value.length;
-      if (size > MAX_ASSET_BYTES) { await reader.cancel(); return fail(413); }
+      if (size > MAX_UPLOAD_BYTES) { await reader.cancel(); return fail(413); }
       chunks.push(value);
     }
     const path = await storeImage(createAssetWriter(), user.id, kind, Buffer.concat(chunks),
       request.headers.get("content-type") ?? "", new URL(request.url).searchParams.has('crop') ? JSON.parse(new URL(request.url).searchParams.get('crop')!) : undefined);
     // Selection is saved by the revision-checked editor RPC, never by upload.
     return Response.json({ path }, { headers });
-  } catch { return fail(400); }
+  } catch (error) {
+    const message = error instanceof Error ? error.message : '';
+    // Fixed, non-sensitive messages only. Never return upstream errors or tokens.
+    if (message === 'Não foi possível armazenar a imagem.' || message === 'Não foi possível verificar a imagem. Tente novamente.') {
+      return Response.json({ error: `${message} Contate o suporte se persistir.` }, { status: 502, headers });
+    }
+    return fail(400);
+  }
 }

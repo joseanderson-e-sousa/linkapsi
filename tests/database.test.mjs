@@ -169,5 +169,27 @@ test('incremental schema, migration backfill, RLS, atomic publishing and Storage
     assert.deepEqual((await db.query('select snapshot from public.published_pages')).rows[0].snapshot,withImage);
     await as('anon');
     assert.equal((await db.query('select name from storage.objects')).rows[0].name,verified);
+    await as('postgres');
+    await migration('pending/20261214000600_rc1_appearance.sql');
+    const rc1=await db.exec(await readFile(new URL('../supabase/diagnostics/rc1_verify.sql',import.meta.url),'utf8'));
+    assert.ok(Object.values(rc1[0].rows[0]).every(value=>value===true));
+    await as('authenticated',owner);
+    const custom={...payload,theme:{...payload.theme,button:'#123456',buttonText:'#ffffff',text:'#111111',heading:'#222222'},blocks:[{id:blockId,title:'Agendamento',description:'',url:'https://example.com/calendar',icon:'calendar',is_active:true}],photo_path:verified,logo_path:null};
+    await db.query('select public.save_alpha_draft($1,4)',[custom]);
+    assert.deepEqual((await db.query('select snapshot from public.published_pages')).rows[0].snapshot,withImage);
+    await db.query('select public.publish_alpha_page($1,5)',[profile]);
+    const customized=(await db.query('select snapshot from public.published_pages')).rows[0].snapshot;
+    assert.equal(customized.theme.button,'#123456');assert.equal(customized.blocks[0].icon,'calendar');
+    assert.equal(customized.photo_path,verified);
+    for(const theme of [{...custom.theme,evil:'red'},{...custom.theme,button:'url(evil)'},{...custom.theme,text:null}])await assert.rejects(()=>db.query('select public.save_alpha_draft($1,5)',[{...custom,theme}]),/Invalid theme/);
+    await assert.rejects(()=>db.query('select public.save_alpha_draft($1,5)',[{...custom,blocks:[{...custom.blocks[0],icon:'evil'}]}]),/links_icon_check/);
+    await db.query('select public.save_alpha_draft($1,5)',[{...custom,theme:{...custom.theme,buttonText:'#123456'}}]);
+    await assert.rejects(()=>db.query('select public.publish_alpha_page($1,6)',[profile]),/contrast/);
+    assert.deepEqual((await db.query('select snapshot from public.published_pages')).rows[0].snapshot,customized);
+    await as('authenticated',other);
+    assert.equal((await db.query('select * from public.profiles where id=$1',[profile])).rows.length,0);
+    await assert.rejects(()=>db.query('select public.publish_alpha_page($1,6)',[profile]),/unavailable/);
+    await as('anon');
+    await assert.rejects(()=>db.query('select linkapsi_private.publish_page_base($1)',[profile]),/permission denied/);
   } finally { await db.close(); }
 });

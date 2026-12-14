@@ -1,7 +1,7 @@
 "use server";
 import { revalidatePath } from 'next/cache';
 import { createClient } from '@/lib/supabase/server';
-import { alphaEditorEnabled, mutationsPaused } from '@/lib/release';
+import { alphaEditorEnabled, appearanceEnabled, mutationsPaused } from '@/lib/release';
 import { validateEditor, type EditorData } from '@/lib/domain/editor';
 import { validateProfile } from './profile-data';
 
@@ -23,6 +23,7 @@ export async function saveEditor(_state: EditorState, form: FormData): Promise<E
       const data: EditorData = JSON.parse(raw);
       const errors = validateEditor(data, intent === 'publish');
       if (errors.length) return fail(errors);
+      if (!appearanceEnabled() && (Object.keys(data.theme).length>4 || data.blocks.some(b=>!['none','link','phone','instagram'].includes(b.icon)))) return fail(['Personalização ampliada indisponível neste ambiente. Solicite a habilitação antes de salvar; seus valores foram preservados no editor.']);
       const expected = Number(form.get('revision'));
       if (!Number.isSafeInteger(expected) || expected < 0 || !form.has('revision')) return fail(['Recarregue o editor.']);
       const { is_published: _published, ...values } = validateProfile(data.values, false).data;

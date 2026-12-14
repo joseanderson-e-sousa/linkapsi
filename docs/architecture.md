@@ -1,3 +1,14 @@
+# Atualização RC1 — 14/12/2026
+
+O escritor vigente usa o papel restrito `linkapsi_asset_writer` e a 005;
+clientes autenticados não inserem diretamente em Storage. Novos uploads têm teto
+de 4 MiB, confirmação de atestado e decodificação privada no browser. 006 amplia
+tema/ícones sem alterar o renderer compartilhado, ownership ou snapshots.
+Consultar `verified-uploads.md` e `alpha-release-status.md` para os gates atuais.
+As seções históricas abaixo não substituem o contrato de assets verificados.
+
+---
+
 # Arquitetura
 
 Next.js 16.4.6 App Router, React, TypeScript e Tailwind; manter a estrutura atual.

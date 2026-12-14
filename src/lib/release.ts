@@ -15,3 +15,8 @@ export function alphaEditorEnabled() {
 export function uploadsEnabled(): boolean {
   return alphaEditorEnabled() && process.env.LINKAPSI_VERIFIED_UPLOADS === 'true';
 }
+
+// Additive theme/icon contract, enable only after migration 006 is homologated.
+export function appearanceEnabled() {
+  return alphaEditorEnabled() && process.env.LINKAPSI_EXTENDED_APPEARANCE === 'true';
+}

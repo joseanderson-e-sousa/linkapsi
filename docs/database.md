@@ -1,4 +1,25 @@
-﻿# Banco e homologação
+# Atualização RC1 — 14/12/2026
+
+O histórico abaixo não comprova o estado remoto atual. O agente não acessou nem
+alterou o banco remoto nesta sprint. A aplicação local já estava em snapshots e
+editor Alpha; a presença remota de 005 precisa ser confirmada pelo PO.
+
+Ordem de dependências: inicial existente → 001 → 002 → 003 → 004 → 005 → 006.
+Não reaplicar arquivos já executados. `pending/20261214000600_rc1_appearance.sql`
+é aditiva: cores opcionais button/buttonText/text/heading, catálogo de ícones,
+validação do tema no rascunho e contraste na publicação. Mantém snapshots,
+atestado, RLS, ownership e revisão. Não altera migrations anteriores.
+O construtor de snapshot existente já transporta theme/icon; não há backfill.
+
+`supabase/diagnostics/rc1_verify.sql` consulta somente metadados e policies.
+Executar após 005/006 em staging autorizado e revisar policies extras. Resultados
+verdadeiros não comprovam aceitação do JWT dedicado pelo gateway Storage.
+Habilitar `LINKAPSI_EXTENDED_APPEARANCE=true` somente após homologar a 006.
+Procedimento operacional atual: `alpha-release-status.md`.
+
+---
+
+# Banco e homologação
 
 ## Estado e migrations
 

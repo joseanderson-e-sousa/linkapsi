@@ -1,5 +1,8 @@
 export const ASSET_BUCKET = "page-assets";
 export const MAX_ASSET_BYTES = 5 * 1024 * 1024;
+// Keep new uploads below the standard hosting request/response payload ceiling.
+// Existing stored objects retain the original validation limit.
+export const MAX_UPLOAD_BYTES = 4 * 1024 * 1024;
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 export type AssetKind = "photo" | "logo";
 export type AssetMime = "image/jpeg" | "image/png" | "image/webp";

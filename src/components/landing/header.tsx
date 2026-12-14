@@ -10,7 +10,7 @@ export function LandingHeader() {
   const trigger = useRef<HTMLButtonElement>(null);
   function close() { setOpen(false); trigger.current?.focus(); }
   return <header className="relative z-10 px-4 sm:px-6 lg:px-8" onKeyDown={(event) => { if (event.key === "Escape" && open) close(); }}>
-    <div className="mx-auto flex min-h-24 max-w-7xl items-center justify-between gap-4">
+    <div className="mx-auto flex min-h-24 max-w-7xl flex-wrap items-center justify-between gap-4">
       <Brand />
       <nav aria-label="Principal" className="hidden items-center gap-6 xl:flex">{links.map(([label, href]) => <a key={href} href={href} className="rounded py-3 text-sm font-medium hover:text-primary">{label}</a>)}</nav>
       <div className="hidden items-center gap-3 xl:flex"><ButtonLink href="/login" variant="outline">Entrar</ButtonLink><ButtonLink href="/cadastro">Criar minha página gratuita</ButtonLink></div>

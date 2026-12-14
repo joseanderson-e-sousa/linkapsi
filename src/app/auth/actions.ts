@@ -43,7 +43,7 @@ export async function signup(_state: AuthState, formData: FormData): Promise<Aut
     const supabase = await createClient();
     // Server Actions validate Origin against Host. Supabase also enforces its
     // configured redirect allowlist before using this confirmation destination.
-    const origin = (await headers()).get("origin");
+    const origin = process.env.LINKAPSI_SITE_URL || (await headers()).get("origin");
     const { data, error } = await supabase.auth.signUp({
       email,
       password,

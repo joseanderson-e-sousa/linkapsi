@@ -1,3 +1,177 @@
+# Release Candidate 01 — 14/12/2026
+
+Checkpoint local em `feat/alpha-mvp`, base `ba8d745`. Nenhum commit, push, deploy,
+SQL remoto ou alteração em `.env.local`. Alterações anteriores preservadas.
+**Classificação: RC1 local.** Build e suíte local aprovados. Ainda não homologado
+para disponibilização externa: gates remotos e autorização de deploy pendentes.
+
+## Diagnóstico e correções
+
+- **Causa comprovada neste checkout:** `LINKAPSI_PUBLICATION_MODE=snapshots` e
+  `LINKAPSI_ALPHA_EDITOR=true`, mas `LINKAPSI_VERIFIED_UPLOADS` e
+  `LINKAPSI_ASSET_WRITER_TOKEN` ausentes. A seleção/recorte funcionava localmente,
+  porém POST falhava fechado com 503. Não há evidência suficiente para afirmar
+  a causa no ambiente remoto do PO; a aplicação remota da 005 não foi consultada.
+- Com configuração sintética habilitada, o fluxo original funcionou localmente.
+  Os testes anteriores conferiam sobretudo paths/snapshots; agora verificam
+  `naturalWidth`, entrega privada/pública e recarga real no Chrome.
+- UI informa upload indisponível antes da seleção. Credencial ausente/expirada
+  retorna 503. Armazenamento/atestado indisponíveis recebem mensagem própria.
+  Upload só seleciona imagem após atestado + decodificação; falha não substitui
+  referência anterior. Retry privado em imagens indisponíveis, seleção repetida
+  do mesmo arquivo e bloqueio de salvar/navegar durante envio.
+- Novos arquivos e resultado normalizado: 4 MiB, 4096 por eixo, 16 megapixels,
+  JPEG/PNG/WebP estático. Objetos antigos conservam limite de leitura de 5 MiB.
+  O teto menor evita depender do beta de payloads maiores da Vercel.
+- Bucket continua privado; UUID imutável; sem service_role, URLs públicas,
+  exclusão automática ou alterações nas policies de assets.
+- Preview fixo ao rolar formulários, altura mínima desktop, controles HEX e
+  seleção visual de ícones. Zoom artificial adicional da foto Minimal removido
+  para respeitar o recorte. Telefone deixa de usar desenho de calendário.
+  Sucesso antigo de salvamento é ocultado ao fazer novas alterações.
+- Cabeçalho da landing aceita quebra de linha sob zoom de 200%; composição
+  normal e tokens oficiais preservados. Sem novos assets de marca.
+- Cadastro prioriza origem canônica configurada para confirmação por e-mail.
+
+## Personalização e compatibilidade
+
+Cor principal/fundo, fonte dos títulos e formato permanecem disponíveis.
+Após gate da 006: botões, texto dos botões, textos e títulos independentes;
+restauração explícita dos padrões V3 com confirmação de substituição.
+Temas antigos de quatro campos continuam válidos; snapshots existentes não são
+reescritos. Baixo contraste personalizado pode ser salvo como rascunho, mas
+publicação exige 4,5:1 em TypeScript e SQL. Texto de destaque derivado da cor
+principal usa fallback legível quando necessário; valor escolhido é preservado.
+
+Catálogo: sem ícone, link, telefone, Instagram (câmera da biblioteca existente),
+WhatsApp/contato, agendamento, localização, site, e-mail, vídeo, conteúdo e
+atendimento. IDs validados no servidor e SQL; URLs continuam HTTP(S) seguras.
+Sem emojis, bibliotecas novas ou funcionalidades Premium.
+
+## Verificações locais
+
+- `npm test`: **31/31 aprovados**, domínio/SQL/RLS/ações/imagens/renderer.
+- Chrome `corrective-browser-qa.mjs --editor-only`: upload/recorte/substituição,
+  transparência, decodificação imediata e após recarga, troca/restauração de
+  template, cores/ícone, publicar, remover do rascunho sem alterar snapshot e
+  revogar entrega pública ao despublicar aprovados no simulador.
+- Editor em 320/375/768/1024/1440: sem overflow e sem controles sem nome.
+  Três templates com nomes/bios longos, vários links, sem foto/logo/conteúdo:
+  sem overflow nas cinco larguras. Capturas novas em `docs/qa/rc1/`.
+- `browser-qa.mjs --functional-only`: 84 medições, nove verificações funcionais
+  aprovadas (blocos, onboarding, publicação, senha, recuperação, login inválido,
+  teclado/movimento reduzido). Não repetiu as capturas históricas.
+  Encontrou overflow no zoom de 200%; `--layout-only` passou após correção.
+- `npm audit`: zero vulnerabilidades no catálogo consultado nesta execução.
+- `npm run lint`, `npm run typecheck`, `npm run build`: aprovados.
+- `npm run test:routes`: **3/3 aprovados**, legacy/snapshots/alpha com stub local.
+- `git diff --check`: aprovado. Migrations 001–005 e lockfile preservados.
+
+Simulador HTTP e PGlite são locais; não comprovam Auth/Storage/PostgREST remoto,
+entrega de e-mails, gateway do papel dedicado, concorrência real ou CDN.
+As capturas usam exclusivamente fixtures sintéticas de QA. Revisão visual humana
+e avaliação completa com tecnologias assistivas continuam necessárias.
+
+## Migrations — somente com autorização remota específica
+
+1. Confirmar backup e comparar schema/policies/grants com `docs/database.md`.
+   Consultar o histórico de migrations do projeto e executar os diagnósticos
+   somente de leitura apropriados. Não reaplicar a migration inicial.
+2. Confirmar dependências já homologadas: `20261128000100_alpha_expand.sql`,
+   `20261128000200_alpha_storage.sql`, `20261128000300_alpha_cutover.sql`,
+   `20261207000400_alpha_editor.sql`. A 003 exige troca coordenada; não presumir
+   que o relato de publicação prova seu estado ou aplicar todo `pending/`.
+3. Aplicar **se ausente e autorizada**, em staging,
+   `supabase/pending/20261211000500_verified_assets.sql`. A criação do papel
+   falha em colisão: investigar drift, não remover papel nem ignorar erros.
+4. Aplicar `supabase/pending/20261214000600_rc1_appearance.sql` após a 005.
+   Executar `supabase/diagnostics/rc1_verify.sql`: primeiro resultado todo true;
+   papel sem login/superuser/BYPASSRLS/herança e somente INSERT em objects.
+   Revisar todas as policies retornadas e grants administrativos adicionais.
+5. Provisionar JWT curto, `role=linkapsi_asset_writer`, `exp` e issuer/audience
+   compatíveis, no ambiente administrativo seguro do projeto. Guardar somente
+   o token restrito no servidor. Não usar service_role nem copiar segredo de
+   assinatura para a aplicação. Testar aceitação pelo gateway Storage/PostgREST;
+   o PGlite não comprova essa integração. Planejar rotação antes de expirar.
+6. Habilitar gates somente após os testes reais abaixo. Não há rollback
+   destrutivo automático. Desabilitar uploads impede novos envios, mas preserva
+   objetos/publicações. Não voltar ao leitor legacy após cutover.
+
+## Variáveis (sem valores secretos)
+
+| Variável | Uso |
+| --- | --- |
+| `NEXT_PUBLIC_SUPABASE_URL` | URL do projeto homologado; incorporada ao build |
+| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Chave pública/publicável do mesmo projeto |
+| `LINKAPSI_SITE_URL` | Origem HTTPS canônica, sem caminho ou barra final |
+| `LINKAPSI_PUBLICATION_MODE` | `snapshots` somente após cutover homologado |
+| `LINKAPSI_ALPHA_EDITOR` | `true` após 004 homologada |
+| `LINKAPSI_VERIFIED_UPLOADS` | `true` após 005 e Storage real homologados |
+| `LINKAPSI_ASSET_WRITER_TOKEN` | JWT restrito, secreto, exclusivamente server-side |
+| `LINKAPSI_EXTENDED_APPEARANCE` | `true` após 006 homologada |
+| `LINKAPSI_MUTATIONS_PAUSED` | `true` durante troca coordenada; `false` para uso normal |
+
+Não colocar credencial de escrita em variável NEXT_PUBLIC. O `.env.example`
+contém nomes e defaults seguros. SMTP é configurado no Supabase, não no frontend.
+
+## Homologação manual com duas contas sintéticas
+
+Usar A e B, com caixas de e-mail controladas pelo PO e perfis fictícios,
+em sessões isoladas. Nenhum dado real de paciente.
+
+1. Supabase Auth: permitir cadastro por e-mail, manter confirmação ativada,
+   configurar SMTP próprio/remetente autorizado e domínio conforme o provedor.
+   Site URL = origem canônica. Allowlist exata: `ORIGEM/auth/callback` e
+   `ORIGEM/auth/callback?next=/redefinir-senha`; adicionar localhost somente
+   ao ambiente de desenvolvimento. Não liberar wildcard geral em produção.
+2. Cadastrar A/B, confirmar recebimento e confirmação reais; antes de confirmar,
+   login deve exigir confirmação. Testar senha incorreta, sessão renovada,
+   logout e bloqueio de `/dashboard` depois de sair. Recuperar senha no mesmo
+   navegador do pedido; testar link expirado e senha nova. Registrar evidência
+   de entrega; sucesso neutro na UI não comprova envio de e-mail.
+3. Em A enviar foto e PNG transparente; confirmar POST 200 e GET privado 200
+   (`image/webp`, `no-store`, `nosniff`) no DevTools. Salvar/recarregar, trocar
+   templates, cores, ícones, adicionar/reordenar/excluir blocos. Publicar e
+   conferir anonimamente. Salvar substituição/remoção apenas no rascunho:
+   publicação antiga deve permanecer igual até republicar.
+4. Antes de publicar, B e anônimo não leem os paths privados de A nem seus
+   profiles/links; a consulta pública retorna somente snapshot. Com a sessão B,
+   tentativa de salvar path de A falha; publicar/despublicar perfil A falha.
+   Chamadas diretas autenticadas de INSERT/UPDATE/DELETE ao bucket e RPC de
+   atestado devem ser negadas. Não testar exclusão em dados reais.
+5. Testar arquivo falso/truncado, animação, >4 MiB, dimensões >4096 e MIME
+   incompatível; não deve selecionar nem publicar referência. Abrir duas abas
+   e confirmar rejeição da revisão antiga. Despublicar: página pública e imagens
+   sem outra referência pública devem retornar 404. Acesso do dono permanece.
+6. Repetir os cinco tamanhos em navegador/dispositivo real e aprovar acabamento.
+   Se POST 503: conferir gates/token/expiração. Se 502: verificar 005, papel e
+   Storage/atestado. Se POST 200 seguido de GET 404: conferir sessão, policies,
+   MIME/bytes e referência. Não tornar bucket público para corrigir entrega.
+
+## Produção / próxima ação
+
+Pendente: homologação real acima, aprovação visual do PO e autorização específica
+para deploy. Configurar projeto Vercel existente como Next.js/Node, `npm run build`,
+variáveis por ambiente e origem canônica; reconstruir ao mudar NEXT_PUBLIC.
+Runtime Node da API de imagens e Sharp já existentes. Favicon institucional
+oficial e metadados públicos sem marca preservados. 404 e erros controlados
+continuam sem expor credenciais. Sem deploy ou conexão automática ao GitHub.
+
+Antes de convidar clientes, o PO deve aprovar termos do acesso antecipado e aviso
+de privacidade: responsável/canal de contato, finalidade dos dados de conta e
+perfil público, fornecedores, retenção/exclusão e atendimento a solicitações.
+Isso é pendência de conteúdo e revisão responsável, não documento legal aprovado.
+Não foi criado aceite fictício, banner sem função nem promessa de conformidade.
+
+Referências oficiais consultadas: [payload Vercel](https://vercel.com/docs/functions/limitations),
+[SMTP Supabase](https://supabase.com/docs/guides/auth/auth-smtp),
+[Redirect URLs](https://supabase.com/docs/guides/auth/redirect-urls).
+O SMTP padrão do Supabase é restrito e não substitui homologação externa.
+
+O histórico abaixo é preservado; não representa o estado final desta sprint.
+
+---
+
 # Sprint Alpha — 2026-12-07
 
 **Classificação: Alpha local funcional, com integração ampliada sob gates e

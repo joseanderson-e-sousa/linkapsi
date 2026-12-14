@@ -1,7 +1,8 @@
+import { validTheme, iconIds, contrastRatio, type IconId } from './appearance';
 import { defaultTheme, isWebUrl, type Theme, type Template, type PublishedSnapshot } from './page';
 import { validateProfile, type ProfileValues } from '../../app/dashboard/profile-data';
 
-export type EditorBlock = { id: string; title: string; description: string; url: string; icon: 'none' | 'link' | 'phone' | 'instagram'; is_active: boolean };
+export type EditorBlock = { id: string; title: string; description: string; url: string; icon: IconId; is_active: boolean };
 export type EditorData = { values: ProfileValues; template: Template; theme: Theme; positioning: string; approach: string; blocks: EditorBlock[]; photo_path?: string|null; logo_path?: string|null };
 export const editorDefaults = { template: 'minimal' as Template, theme: defaultTheme, positioning: '', approach: '', blocks: [] as EditorBlock[] };
 
@@ -15,11 +16,14 @@ export function validateEditor(input: unknown, publish = false): string[] {
       if (path != null && (typeof path !== 'string' || !new RegExp(`^[0-9a-f-]{36}/${kind}/[0-9a-f-]{36}\\.(webp|jpg|png)$`).test(path))) errors.push('Referência de imagem inválida.');
     }
     if (!['elegance', 'minimal', 'essence'].includes(data.template)) errors.push('Selecione um template.');
-    if (!data.theme || Object.keys(data.theme).length !== 4 || !/^#[a-f0-9]{6}$/i.test(data.theme.primary) || !/^#[a-f0-9]{6}$/i.test(data.theme.background) || !['sans', 'serif'].includes(data.theme.font) || !['rounded', 'square'].includes(data.theme.cards)) errors.push('Tema inválido.');
+    if (!validTheme(data.theme)) errors.push('Tema inválido.');
+    else if (publish && ((data.theme.text && contrastRatio(data.theme.text,data.theme.background)<4.5) ||
+      (data.theme.heading && contrastRatio(data.theme.heading,data.theme.background)<4.5) ||
+      (data.theme.buttonText && contrastRatio(data.theme.buttonText,data.theme.button || data.theme.primary)<4.5))) errors.push('Ajuste o contraste das cores personalizadas para pelo menos 4,5:1 antes de publicar.');
     for (const value of [data.positioning, data.approach]) if (typeof value !== 'string' || Array.from(value).length > 300) errors.push('Posicionamento e abordagem: até 300 caracteres.');
     if (!Array.isArray(data.blocks) || data.blocks.length > 50) return [...errors, 'Use até 50 blocos.'];
     if (new Set(data.blocks.map(b => b.id)).size !== data.blocks.length) errors.push('Blocos duplicados.');
-    for (const b of data.blocks) if (!/^[0-9a-f-]{36}$/i.test(b.id) || typeof b.title !== 'string' || !b.title.trim() || Array.from(b.title).length > 120 || typeof b.description !== 'string' || Array.from(b.description).length > 500 || !isWebUrl(b.url) || !['none','link','phone','instagram'].includes(b.icon) || typeof b.is_active !== 'boolean') errors.push('Bloco inválido: confira título, descrição e URL HTTP(S).');
+    for (const b of data.blocks) if (!/^[0-9a-f-]{36}$/i.test(b.id) || typeof b.title !== 'string' || !b.title.trim() || Array.from(b.title).length > 120 || typeof b.description !== 'string' || Array.from(b.description).length > 500 || !isWebUrl(b.url) || !iconIds.includes(b.icon) || typeof b.is_active !== 'boolean') errors.push('Bloco inválido: confira título, descrição e URL HTTP(S).');
     return errors;
   } catch { return ['Dados do editor inválidos.']; }
 }

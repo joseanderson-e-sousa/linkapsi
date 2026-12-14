@@ -83,3 +83,21 @@ test('image decoder rejects truncated files and oversized dimensions, normalizes
   const wide = await sharp({ create: { width: 4097, height: 1, channels: 3, background: '#fff' } }).png().toBuffer();
   await assert.rejects(() => prepareImage(wide,'image/png'), /4096/);
 });
+
+test('extended appearance is allowlisted, persists in preview and blocks insufficient publication contrast',()=>{
+ const data={...editorDefaults,values:values(),theme:{...editorDefaults.theme,button:'#123456',buttonText:'#ffffff',text:'#111111',heading:'#222222'},blocks:[{id:user,title:'Agenda',description:'',url:'https://example.com',icon:'calendar',is_active:true}]};
+ assert.deepEqual(validateEditor(data,true),[]);
+ assert.equal(editorSnapshot(data).theme.button,'#123456');assert.equal(editorSnapshot(data).blocks[0].icon,'calendar');
+ for(const theme of [{...data.theme,evil:'#ffffff'},{...data.theme,text:'url(x)'},{...data.theme,text:null}])assert.ok(validateEditor({...data,theme}).length);
+ const low={...data,theme:{...data.theme,buttonText:'#123456'}};
+ assert.deepEqual(validateEditor(low,false),[]);assert.ok(validateEditor(low,true).some(e=>e.includes('contraste')));
+});
+test('normalization strips EXIF/GPS, preserves transparent logos and rejects pixel overflow',async()=>{
+ const sharp=require('sharp');
+ const source=await sharp({create:{width:10,height:20,channels:4,background:{r:0,g:0,b:0,alpha:0}}}).png().withExif({IFD0:{Artist:'PRIVATE'},IFD3:{GPSLatitudeRef:'N',GPSLatitude:'1/1 1/1 1/1'}}).toBuffer();
+ const result=await prepareImage(source,'image/png');const metadata=await sharp(result).metadata();
+ assert.equal(metadata.exif,undefined);assert.equal(metadata.hasAlpha,true);assert.equal(metadata.width,10);assert.equal(metadata.height,20);
+ const raw=await sharp(result).raw().toBuffer();assert.equal(raw[3],0);
+ const oversized=await sharp({create:{width:4096,height:4096,channels:3,background:'white'}}).png().toBuffer();
+ await assert.rejects(()=>prepareImage(oversized,'image/png'));
+});

@@ -1,3 +1,26 @@
+# Testes — RC1, 14/12/2026
+
+Lint, typecheck e build aprovados; `npm test` 31/31; `test:routes` 3/3;
+`npm audit` zero vulnerabilidades reportadas; `git diff --check` aprovado.
+Migration incremental 006 e diagnóstico RC1 executados em PGlite descartável.
+Nenhum teste escreveu no Supabase remoto.
+
+`node tests/visual-preview.mjs alpha` inicia o simulador local. Em outro terminal:
+`node tests/corrective-browser-qa.mjs --editor-only` valida imagens realmente
+decodificadas, recarga, personalização, publicação e cinco larguras; resultados
+em `docs/qa/rc1/`. Fixtures sintéticas, sem dados reais.
+`node tests/browser-qa.mjs --functional-only` executa regressões existentes sem
+reescrever capturas históricas; `--layout-only` verifica zoom 200% da landing.
+O primeiro teste de zoom detectou overflow no cabeçalho; corrigido e retestado.
+O Chrome precisou executar fora do sandbox gráfico do Windows na regressão.
+Encerrar o simulador antes de rodar test:routes ou build.
+
+Os testes de navegador usam HTTP simulado; PGlite verifica SQL/RLS, mas não
+substitui Auth/SMTP/Storage reais. Roteiro de duas contas e limites:
+[alpha-release-status.md](alpha-release-status.md).
+
+---
+
 # Testes — Ciclo 02
 
 Checks locais desta release em 2026-12-01:
