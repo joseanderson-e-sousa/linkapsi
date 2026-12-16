@@ -1,0 +1,95 @@
+[
+  {
+    "name": "elegance",
+    "width": 320,
+    "scrollWidth": 305,
+    "height": 1706,
+    "unlabeled": 0
+  },
+  {
+    "name": "elegance",
+    "width": 390,
+    "scrollWidth": 375,
+    "height": 1607,
+    "unlabeled": 0
+  },
+  {
+    "name": "elegance",
+    "width": 1440,
+    "scrollWidth": 1425,
+    "height": 1148,
+    "unlabeled": 0
+  },
+  {
+    "name": "minimal",
+    "width": 320,
+    "scrollWidth": 305,
+    "height": 1693,
+    "unlabeled": 0
+  },
+  {
+    "name": "minimal",
+    "width": 390,
+    "scrollWidth": 375,
+    "height": 1554,
+    "unlabeled": 0
+  },
+  {
+    "name": "minimal",
+    "width": 1440,
+    "scrollWidth": 1440,
+    "height": 1000,
+    "unlabeled": 0
+  },
+  {
+    "name": "essence",
+    "width": 320,
+    "scrollWidth": 305,
+    "height": 1750,
+    "unlabeled": 0
+  },
+  {
+    "name": "essence",
+    "width": 390,
+    "scrollWidth": 375,
+    "height": 1646,
+    "unlabeled": 0
+  },
+  {
+    "name": "essence",
+    "width": 1440,
+    "scrollWidth": 1425,
+    "height": 1663,
+    "unlabeled": 0
+  },
+  {
+    "test": "three templates: long content/20 blocks and missing photo/logo/links, 320/390/1440; keyboard focus",
+    "passed": true
+  },
+  {
+    "test": "template switches preserve custom color, text, photo/logo, links; draft leaves snapshot untouched; republished DOM matches preview",
+    "passed": true
+  },
+  {
+    "name": "editor-preview",
+    "width": 1440,
+    "scrollWidth": 1425,
+    "height": 1586,
+    "unlabeled": 0
+  },
+  {
+    "name": "onboarding-templates",
+    "width": 390,
+    "scrollWidth": 375,
+    "height": 1654,
+    "unlabeled": 0
+  },
+  {
+    "test": "onboarding selection uses three shared V4 renderers",
+    "passed": true
+  },
+  {
+    "test": "new selection applies preset; after first save switching preserves that saved theme",
+    "passed": true
+  }
+]

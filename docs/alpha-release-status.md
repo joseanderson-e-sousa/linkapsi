@@ -1,3 +1,14 @@
+# DEV-EX-001 — Templates V4, 16/12/2026
+
+Implementação local sobre RC2 `d391ac8`, branch `feat/alpha-mvp`. Elegance,
+Minimal e Essence seguem as referências aprovadas em `experience-v4`, com
+renderer compartilhado, personalizações preservadas e snapshot independente.
+Sem alterações de banco/dependências ou ações remotas. Mudanças locais anteriores
+preservadas. Aguardando validação visual do PO; sem declaração de produção.
+
+Resultados, limites e capturas: [relatório DEV-EX-001](qa/experience-v4/README.md).
+Testes locais não homologam Supabase remoto. DEV-EX-002/003 não executadas.
+
 # Sprint RC1 — investigação de assinatura, 14/12/2026
 
 Base real: `02933fc`, branch `feat/alpha-mvp`. Única alteração preexistente:
